@@ -6,13 +6,18 @@ struct ExerciseLibraryView: View {
     @Query(sort: \Exercise.name) private var exercises: [Exercise]
     @State private var search = ""
     @State private var showAdd = false
+    @State private var scope: ExerciseScope?
 
     var body: some View {
         NavigationStack {
-            ExerciseList(exercises: exercises, search: search) { exercise in
-                NavigationLink { ExerciseDetailView(exercise: exercise) } label: { ExerciseRow(exercise: exercise) }
+            ExerciseList(exercises: exercises, search: search,
+                         scope: Binding(get: { scope ?? .all }, set: { scope = $0 })) { exercise in
+                NavigationLink { ExerciseDetailView(exercise: exercise) } label: {
+                    ExerciseRow(exercise: exercise, showsStar: true)
+                }
             }
             .searchable(text: $search, prompt: "Hareket ara")
+            .onAppear { if scope == nil { scope = .defaultScope(for: exercises) } }
             .navigationTitle("Hareketler")
             .toolbar {
                 Button("Hareket ekle", systemImage: "plus") { showAdd = true }
@@ -22,18 +27,53 @@ struct ExerciseLibraryView: View {
     }
 }
 
-/// Exercises grouped by muscle, filtered by search text.
+enum ExerciseScope: Hashable {
+    case favorites, all
+
+    static func defaultScope(for exercises: [Exercise]) -> ExerciseScope {
+        exercises.contains(where: \.isFavorite) ? .favorites : .all
+    }
+}
+
+/// Favorites or all exercises, grouped by muscle and filtered by search text.
 struct ExerciseList<Row: View>: View {
     let exercises: [Exercise]
     let search: String
+    @Binding var scope: ExerciseScope
     @ViewBuilder let row: (Exercise) -> Row
 
     var body: some View {
         let query = search.trimmingCharacters(in: .whitespaces)
-        let filtered = query.isEmpty ? exercises : exercises.filter {
+        let favoriteCount = exercises.filter(\.isFavorite).count
+        // Searching always looks through every exercise.
+        let pool = (scope == .favorites && query.isEmpty) ? exercises.filter(\.isFavorite) : exercises
+        let filtered = query.isEmpty ? pool : pool.filter {
             $0.name.localizedStandardContains(query) || $0.equipment.localizedStandardContains(query)
         }
         List {
+            Picker("Liste", selection: $scope) {
+                Text(favoriteCount > 0 ? "Favorilerim (\(favoriteCount))" : "Favorilerim").tag(ExerciseScope.favorites)
+                Text("Tüm hareketler").tag(ExerciseScope.all)
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+
+            if scope == .favorites && query.isEmpty && favoriteCount == 0 {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Henüz favorin yok").font(.serif(.headline)).foregroundStyle(Ink.ink)
+                        Text("Tüm hareketler listesinde yapacağın hareketlerin yanındaki yıldıza dokun. Program kurarken önce bunlar çıkar.")
+                            .font(.subheadline).foregroundStyle(Ink.muted)
+                        Button("Tüm hareketleri göster") { scope = .all }
+                            .foregroundStyle(Ink.red)
+                            .padding(.top, 4)
+                    }
+                    .padding(.vertical, 6)
+                    .pageRow()
+                }
+            }
+
             ForEach(MuscleGroup.allCases) { group in
                 let items = filtered.filter { $0.muscle == group }
                 if !items.isEmpty {
@@ -47,7 +87,7 @@ struct ExerciseList<Row: View>: View {
         }
         .paper()
         .overlay {
-            if filtered.isEmpty {
+            if filtered.isEmpty && !query.isEmpty {
                 ContentUnavailableView.search(text: query)
             }
         }
@@ -56,31 +96,58 @@ struct ExerciseList<Row: View>: View {
 
 struct ExerciseRow: View {
     let exercise: Exercise
+    var showsStar = false
+    var thumbSize: CGFloat = 56
 
     var body: some View {
         HStack(spacing: 12) {
-            ExerciseThumb(exercise: exercise)
+            ExerciseThumb(exercise: exercise, size: thumbSize)
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.name).foregroundStyle(Ink.ink)
                 Text(exercise.equipment).font(.caption).foregroundStyle(Ink.muted)
+            }
+            Spacer(minLength: 4)
+            if showsStar {
+                FavoriteButton(exercise: exercise)
             }
         }
     }
 }
 
+struct FavoriteButton: View {
+    @Bindable var exercise: Exercise
+
+    var body: some View {
+        Button {
+            exercise.isFavorite.toggle()
+            try? exercise.modelContext?.save()
+        } label: {
+            Image(systemName: exercise.isFavorite ? "star.fill" : "star")
+                .foregroundStyle(exercise.isFavorite ? Ink.red : Ink.muted)
+                .frame(width: 36, height: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(exercise.isFavorite ? "Favorilerden çıkar" : "Favorilere ekle")
+        .sensoryFeedback(.selection, trigger: exercise.isFavorite)
+    }
+}
+
 struct ExerciseThumb: View {
     let exercise: Exercise
+    var size: CGFloat = 56
 
     var body: some View {
         Group {
             if let id = exercise.catalogID {
-                Image("ek-\(id)-b").resizable().scaledToFit()
+                Image("ek-\(id)-b").resizable().scaledToFit().padding(3)
             } else {
                 Image(systemName: "dumbbell").font(.title3)
             }
         }
         .foregroundStyle(Ink.ink)
-        .frame(width: 44, height: 44)
+        .frame(width: size, height: size)
+        .background(Ink.paper, in: RoundedRectangle(cornerRadius: 10))
     }
 }
 
@@ -194,6 +261,9 @@ struct ExerciseDetailView: View {
         .paper()
         .navigationTitle(exercise.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { FavoriteButton(exercise: exercise) }
+        }
         .confirmationDialog("Hareket silinsin mi?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Sil", role: .destructive) {
                 context.delete(exercise)
@@ -229,26 +299,56 @@ struct ProgressChart: View {
     }
 }
 
+/// Pick one or more exercises. Favorites come first; each row shows the drawing.
 struct ExercisePicker: View {
-    let onPick: (Exercise) -> Void
+    let onPick: ([Exercise]) -> Void
     @Query(sort: \Exercise.name) private var exercises: [Exercise]
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
     @State private var showAdd = false
+    @State private var scope: ExerciseScope?
+    @State private var selected: [Exercise] = []
 
     var body: some View {
         NavigationStack {
-            ExerciseList(exercises: exercises, search: search) { exercise in
+            ExerciseList(exercises: exercises, search: search,
+                         scope: Binding(get: { scope ?? .all }, set: { scope = $0 })) { exercise in
                 Button {
-                    onPick(exercise)
-                    dismiss()
+                    if let index = selected.firstIndex(where: { $0 === exercise }) {
+                        selected.remove(at: index)
+                    } else {
+                        selected.append(exercise)
+                    }
                 } label: {
-                    ExerciseRow(exercise: exercise)
+                    HStack {
+                        ExerciseRow(exercise: exercise, thumbSize: 64)
+                        if let index = selected.firstIndex(where: { $0 === exercise }) {
+                            Text("\(index + 1)")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Ink.onInk)
+                                .frame(width: 26, height: 26)
+                                .background(Ink.red, in: Circle())
+                        } else {
+                            Circle().stroke(Ink.rule, lineWidth: 1.5).frame(width: 26, height: 26)
+                        }
+                    }
                 }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Hareket ara")
+            .onAppear { if scope == nil { scope = .defaultScope(for: exercises) } }
             .navigationTitle("Hareket seç")
             .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom) {
+                if !selected.isEmpty {
+                    Button(selected.count == 1 ? "1 hareketi ekle" : "\(selected.count) hareketi ekle") {
+                        onPick(selected)
+                        dismiss()
+                    }
+                    .buttonStyle(InkButtonStyle())
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
@@ -291,6 +391,7 @@ struct AddExerciseView: View {
                         let exercise = Exercise(catalogID: nil, name: name.trimmingCharacters(in: .whitespaces),
                                                 muscle: muscle, equipment: equipment.isEmpty ? "—" : equipment,
                                                 caution: note)
+                        exercise.isFavorite = true
                         context.insert(exercise)
                         try? context.save()
                         dismiss()

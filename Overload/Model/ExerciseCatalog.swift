@@ -238,6 +238,7 @@ enum ProgramTemplates {
                 let planned = PlannedExercise(order: index, sets: item.sets, repsLow: item.low, repsHigh: item.high)
                 context.insert(planned)
                 planned.exercise = exercise
+                exercise.isFavorite = true
                 planned.day = day
             }
         }

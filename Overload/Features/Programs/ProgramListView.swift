@@ -169,11 +169,15 @@ struct ProgramDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }
         .sheet(item: $pickerDay) { day in
-            ExercisePicker { exercise in
-                let item = PlannedExercise(order: (day.items.map(\.order).max() ?? -1) + 1, sets: 3, repsLow: 8, repsHigh: 12)
-                context.insert(item)
-                item.exercise = exercise
-                item.day = day
+            ExercisePicker { exercises in
+                var order = (day.items.map(\.order).max() ?? -1) + 1
+                for exercise in exercises {
+                    let item = PlannedExercise(order: order, sets: 3, repsLow: 8, repsHigh: 12)
+                    context.insert(item)
+                    item.exercise = exercise
+                    item.day = day
+                    order += 1
+                }
                 try? context.save()
             }
         }

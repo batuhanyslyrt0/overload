@@ -78,8 +78,8 @@ struct WorkoutView: View {
                 }
             }
             .sheet(isPresented: $showPicker) {
-                ExercisePicker { exercise in
-                    WorkoutFactory.add(exercise, to: workout, in: context)
+                ExercisePicker { exercises in
+                    for exercise in exercises { WorkoutFactory.add(exercise, to: workout, in: context) }
                     save()
                 }
             }

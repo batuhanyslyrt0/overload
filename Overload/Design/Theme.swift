@@ -11,8 +11,8 @@ enum Ink {
     static let red = Color(light: 0xB3261E, dark: 0xE36357)
     static let onInk = Color(light: 0xF6F2EA, dark: 0x1A1916)
 
-    static func uiColor(light: UInt32, dark: UInt32) -> UIColor {
-        UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
+    nonisolated static func uiColor(light: UInt32, dark: UInt32) -> UIColor {
+        UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
     }
 
     /// Serif navigation titles and paper-coloured bars.
@@ -44,7 +44,7 @@ extension Color {
 }
 
 extension UIColor {
-    convenience init(hex: UInt32) {
+    nonisolated convenience init(hex: UInt32) {
         self.init(red: CGFloat((hex >> 16) & 0xFF) / 255,
                   green: CGFloat((hex >> 8) & 0xFF) / 255,
                   blue: CGFloat(hex & 0xFF) / 255,
