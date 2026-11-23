@@ -1,0 +1,31 @@
+# Overload
+
+Free iPhone workout log (Turkish UI). SwiftUI + SwiftData, iOS 18+, Swift 6. No account, no network, no iCloud: all data stays on the phone.
+
+## Features
+
+- Programs made of days and planned exercises (sets × rep range), with two starter templates (full body, push/pull/legs).
+- Workout logging: sets prefilled from the last session, ticks, rest timer, "last time" line.
+- History by month, per-exercise progress chart (estimated 1RM, Epley).
+- Exercise library: 42 built-in exercises with a two-frame animation, how-to and caution text; custom exercises.
+- Body weight: Xiaomi Mi Smart Scale 2 / Mi Body Composition Scale 2 read passively over Bluetooth (advertisement service data 0x181D / 0x181B, no connection), manual entry, import from and optional write to Apple Health.
+- Weekly summary on the Today tab: workouts, sets, volume, new records, weight change.
+- Theme "Defter": cream paper, ink, red ticks; dim notebook in dark mode.
+
+## Exercise drawings
+
+From [Everkinetic](https://github.com/everkinetic/data) by Greg Priday, CC BY-SA 4.0.
+`Tools/import_everkinetic.py` removes the white background group and sets the line colour so the
+drawings can be tinted; the changed files in `Overload/Assets.xcassets/Exercises` stay CC BY-SA 4.0.
+Attribution is shown in Settings > Hakkında.
+
+## Build
+
+```
+xcodebuild -project Overload.xcodeproj -scheme Overload -destination 'generic/platform=iOS Simulator' build
+```
+
+## Not done yet
+
+- App icon and App Store listing.
+- Scale reading verified only by reasoning about the published byte layout; needs a test with the real scale.
