@@ -12,7 +12,11 @@ App Store Connect'te uygulamayı oluştururken bu alanları kopyala-yapıştır 
 | Kategori | Sağlık ve Fitness (Health & Fitness) |
 | İkincil kategori | Yaşam Tarzı (Lifestyle) |
 | Fiyat | Ücretsiz |
-| Yaş sınırı | 4+ (anketteki her soruya "Yok / None") |
+| Ülkeler | 174 ülke, Çin anakarası hariç (orada güvenlik değerlendirmesi ve yapay zekâ beyanı isteniyor) |
+| İçerik hakları | Üçüncü taraf içerik var, haklar mevcut (Everkinetic çizimleri, CC BY-SA 4.0) |
+| Tıbbi cihaz | Hayır (App Compliance) |
+| App Store Connect | Apple ID 6838478921; 1.0 (1) 24 Kasım 2026'da incelemeye gönderildi |
+| Yaş sınırı | 9+ (her soru "Hayır / Yok", yalnızca "Health or Wellness Topics" Evet) |
 | Telif | © 2026 Batuhan Yeşilyurt |
 | Gizlilik politikası URL'si | `https://batuhanyslyrt0.github.io/overload-privacy/` |
 | Destek URL'si | `https://batuhanyslyrt0.github.io/overload-privacy/` |
