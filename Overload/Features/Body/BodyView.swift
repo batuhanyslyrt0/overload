@@ -40,7 +40,7 @@ struct BodyView: View {
 
                 if scaleEnabled {
                     Section {
-                        ScaleStatus(state: scale.state).pageRow()
+                        ScaleStatus(state: shownScaleState).pageRow()
                     } header: { PageHeader(title: "Mi tartı") } footer: {
                         Text("Bu ekran açıkken tartıya çık. Overload tartıya bağlanmaz, yalnızca yayınladığı ölçümü okur.")
                             .foregroundStyle(Ink.muted)
@@ -106,6 +106,13 @@ struct BodyView: View {
                 scale.finished = nil
             }
         }
+    }
+
+    private var shownScaleState: ScaleScanner.State {
+        #if DEBUG
+        if Demo.isOn, let latest = weights.first { return .done(latest.kg) }
+        #endif
+        return scale.state
     }
 
     private func save(kg: Double, source: String, impedance: Int? = nil) {

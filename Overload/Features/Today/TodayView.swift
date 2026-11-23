@@ -87,6 +87,9 @@ struct TodayView: View {
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            #if DEBUG
+            .onAppear { if Demo.screen == "workout", activeWorkout == nil { activeWorkout = running } }
+            #endif
             .fullScreenCover(item: $activeWorkout) { workout in
                 WorkoutView(workout: workout)
             }

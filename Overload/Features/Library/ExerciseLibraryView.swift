@@ -24,8 +24,18 @@ struct ExerciseLibraryView: View {
                 Button("Hareket ekle", systemImage: "plus") { showAdd = true }
             }
             .sheet(isPresented: $showAdd) { AddExerciseView() }
+            #if DEBUG
+            .navigationDestination(isPresented: $demoDetail) {
+                if let bench = exercises.first(where: { $0.catalogID == "0042" }) { ExerciseDetailView(exercise: bench) }
+            }
+            .onAppear { if Demo.screen == "exercise" { demoDetail = true } }
+            #endif
         }
     }
+
+    #if DEBUG
+    @State private var demoDetail = false
+    #endif
 }
 
 enum ExerciseScope: Hashable {

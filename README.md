@@ -27,7 +27,8 @@ Attribution is shown in Settings > Hakkında.
 xcodebuild -project Overload.xcodeproj -scheme Overload -destination 'generic/platform=iOS Simulator' build
 ```
 
-## Not done yet
+## Release
 
-- App icon and App Store listing.
-- Scale reading verified only by reasoning about the published byte layout; needs a test with the real scale.
+Store texts, privacy answers and review notes: `Docs/AppStore.md`. Privacy and support page:
+https://batuhanyslyrt0.github.io/overload-privacy/ (repo `batuhanyslyrt0/overload-privacy`, source in `Docs/Site`).
+Screenshots: `Tools/screenshots.sh` (sample data via `-OverloadDemo <screen>`, debug builds only).

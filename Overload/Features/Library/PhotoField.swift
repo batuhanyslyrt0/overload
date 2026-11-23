@@ -9,6 +9,7 @@ struct PhotoField: View {
     @State private var showCamera = false
 
     var body: some View {
+        let pickLabel = data == nil ? "Galeriden seç" : "Değiştir"
         VStack(alignment: .leading, spacing: 10) {
             if let data, let image = UIImage(data: data) {
                 Image(uiImage: image)
@@ -22,7 +23,7 @@ struct PhotoField: View {
                     Button("Fotoğraf çek", systemImage: "camera") { showCamera = true }
                 }
                 PhotosPicker(selection: $item, matching: .images) {
-                    Label(data == nil ? "Galeriden seç" : "Değiştir", systemImage: "photo")
+                    Label(pickLabel, systemImage: "photo")
                 }
                 if data != nil {
                     Spacer()
