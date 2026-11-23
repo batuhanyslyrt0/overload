@@ -129,8 +129,13 @@ extension ScaleScanner: CBCentralManagerDelegate {
 
     nonisolated func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                                     advertisementData: [String: Any], rssi RSSI: NSNumber) {
-        guard let serviceData = advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data],
-              let reading = Self.parse(serviceData) else { return }
+        guard let serviceData = advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data] else { return }
+        #if DEBUG
+        for (uuid, data) in serviceData where uuid == Self.weightService || uuid == Self.bodyService {
+            print("[scale] \(uuid.uuidString) \(data.map { String(format: "%02x", $0) }.joined(separator: " "))")
+        }
+        #endif
+        guard let reading = Self.parse(serviceData) else { return }
         MainActor.assumeIsolated { handle(reading) }
     }
 }
