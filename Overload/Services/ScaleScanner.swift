@@ -19,6 +19,9 @@ final class ScaleScanner: NSObject {
         let impedance: Int?
     }
 
+    /// Readings this close together belong to the same weighing.
+    nonisolated static let sessionWindow: TimeInterval = 120
+
     private(set) var state: State = .idle
     /// Set after a stable reading; the view saves it and clears it.
     var finished: Reading?
@@ -65,10 +68,15 @@ final class ScaleScanner: NSObject {
     private func handle(_ reading: Reading) {
         guard (5...300).contains(reading.kg) else { return }
         if reading.stable {
-            if let last = lastStable, abs(last.kg - reading.kg) < 0.05, Date.now.timeIntervalSince(last.at) < 90 {
+            // One weighing sends several stable packets that can differ by 50 g.
+            // Only pass on a value that changes what is shown (0.1 kg steps);
+            // the view folds readings of one weighing into a single entry.
+            let shown = (reading.kg * 10).rounded() / 10
+            if let last = lastStable, last.kg == shown, Date.now.timeIntervalSince(last.at) < Self.sessionWindow {
+                lastStable = (shown, .now)
                 return
             }
-            lastStable = (reading.kg, .now)
+            lastStable = (shown, .now)
             state = .done(reading.kg)
             finished = reading
         } else {

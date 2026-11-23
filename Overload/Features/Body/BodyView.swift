@@ -95,7 +95,10 @@ struct BodyView: View {
                     if let kg = Format.parseNumber(manualText), (20...300).contains(kg) { save(kg: kg, source: "manual") }
                 }
             }
-            .onAppear { if scaleEnabled { scale.start() } }
+            .onAppear {
+                Self.mergeScaleDuplicates(in: context)
+                if scaleEnabled { scale.start() }
+            }
             .onDisappear { scale.stop() }
             .onChange(of: scale.finished) { _, reading in
                 guard let reading else { return }
@@ -106,12 +109,46 @@ struct BodyView: View {
     }
 
     private func save(kg: Double, source: String, impedance: Int? = nil) {
+        // A later stable reading of the same weighing updates the entry instead of adding one.
+        if source == "scale", let last = weights.first, last.source == "scale",
+           Date.now.timeIntervalSince(last.date) < ScaleScanner.sessionWindow {
+            last.kg = kg
+            last.date = .now
+            if let impedance { last.impedance = impedance }
+            try? context.save()
+            return
+        }
         let entry = BodyWeight(date: .now, kg: kg, source: source, impedance: impedance)
         context.insert(entry)
         try? context.save()
         if writeToHealth {
-            Task { await HealthSync.write(kg: kg, date: entry.date) }
+            // Wait for the weighing to settle so Health gets one final value.
+            let delay = source == "scale" ? ScaleScanner.sessionWindow + 5 : 0
+            Task {
+                try? await Task.sleep(for: .seconds(delay))
+                await HealthSync.write(kg: entry.kg, date: entry.date)
+            }
         }
+    }
+
+    /// Folds scale entries taken within one weighing into the latest of them.
+    static func mergeScaleDuplicates(in context: ModelContext) {
+        let all = (try? context.fetch(FetchDescriptor<BodyWeight>(sortBy: [SortDescriptor(\.date)]))) ?? []
+        var kept: BodyWeight?
+        var changed = false
+        for weight in all {
+            guard weight.source == "scale" else { kept = nil; continue }
+            if let group = kept, weight.date.timeIntervalSince(group.date) < ScaleScanner.sessionWindow {
+                group.kg = weight.kg
+                group.date = weight.date
+                if let impedance = weight.impedance { group.impedance = impedance }
+                context.delete(weight)
+                changed = true
+            } else {
+                kept = weight
+            }
+        }
+        if changed { try? context.save() }
     }
 
     private func importFromHealth() {

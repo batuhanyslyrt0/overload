@@ -1,6 +1,7 @@
 import Charts
 import SwiftData
 import SwiftUI
+import UIKit
 
 struct ExerciseLibraryView: View {
     @Query(sort: \Exercise.name) private var exercises: [Exercise]
@@ -139,7 +140,9 @@ struct ExerciseThumb: View {
 
     var body: some View {
         Group {
-            if let id = exercise.catalogID {
+            if let data = exercise.photo, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else if let id = exercise.catalogID {
                 Image("ek-\(id)-b").resizable().scaledToFit().padding(3)
             } else {
                 Image(systemName: "dumbbell").font(.title3)
@@ -147,7 +150,8 @@ struct ExerciseThumb: View {
         }
         .foregroundStyle(Ink.ink)
         .frame(width: size, height: size)
-        .background(Ink.paper, in: RoundedRectangle(cornerRadius: 10))
+        .background(Ink.paper)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 
@@ -205,6 +209,16 @@ struct ExerciseDetailView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .pageRow()
+                }
+            }
+
+            Section {
+                PhotoField(data: $exercise.photo).pageRow()
+            } header: {
+                PageHeader(title: "Salondaki alet")
+            } footer: {
+                if exercise.photo == nil {
+                    Text("Aletin fotoğrafını eklersen listede çizim yerine o görünür.").foregroundStyle(Ink.muted)
                 }
             }
 
@@ -367,6 +381,7 @@ struct AddExerciseView: View {
     @State private var muscle = MuscleGroup.chest
     @State private var equipment = ""
     @State private var note = ""
+    @State private var photo: Data?
 
     var body: some View {
         NavigationStack {
@@ -380,6 +395,11 @@ struct AddExerciseView: View {
                 Section {
                     TextField("Kendine not", text: $note, axis: .vertical).lineLimit(2...5).pageRow()
                 } header: { PageHeader(title: "Not") }
+                Section {
+                    PhotoField(data: $photo).pageRow()
+                } header: { PageHeader(title: "Fotoğraf") } footer: {
+                    Text("Salondaki aletin fotoğrafını çekersen hareketi listede kolayca tanırsın.").foregroundStyle(Ink.muted)
+                }
             }
             .paper()
             .navigationTitle("Yeni hareket")
@@ -392,6 +412,7 @@ struct AddExerciseView: View {
                                                 muscle: muscle, equipment: equipment.isEmpty ? "—" : equipment,
                                                 caution: note)
                         exercise.isFavorite = true
+                        exercise.photo = photo
                         context.insert(exercise)
                         try? context.save()
                         dismiss()

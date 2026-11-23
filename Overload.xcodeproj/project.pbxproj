@@ -206,6 +206,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Overload;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Overload, salondaki aletin fotoğrafını harekete eklemen için kamerayı kullanır. Fotoğraf yalnızca bu telefonda kalır.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Overload, Mi tartının ölçümünü okumak için Bluetooth kullanır. Tartıya bağlanmaz, yalnızca yayınladığı kiloyu dinler.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Overload, başka bir uygulamanın Sağlık'a yazdığı kilo ölçümlerini göstermek için okur.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Overload, tartıdan aldığı kilo ölçümünü istersen Sağlık'a yazar.";
@@ -243,6 +244,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Overload;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Overload, salondaki aletin fotoğrafını harekete eklemen için kamerayı kullanır. Fotoğraf yalnızca bu telefonda kalır.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Overload, Mi tartının ölçümünü okumak için Bluetooth kullanır. Tartıya bağlanmaz, yalnızca yayınladığı kiloyu dinler.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Overload, başka bir uygulamanın Sağlık'a yazdığı kilo ölçümlerini göstermek için okur.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Overload, tartıdan aldığı kilo ölçümünü istersen Sağlık'a yazar.";

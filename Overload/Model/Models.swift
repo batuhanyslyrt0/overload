@@ -30,6 +30,8 @@ final class Exercise {
     var createdAt: Date
     /// Exercises the user plans to do; shown first when picking.
     var isFavorite: Bool = false
+    /// The user's own photo, for example of the machine at their gym.
+    @Attribute(.externalStorage) var photo: Data?
 
     @Relationship(deleteRule: .nullify, inverse: \WorkoutEntry.exercise)
     var entries: [WorkoutEntry] = []

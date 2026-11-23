@@ -40,6 +40,19 @@ enum ExerciseCatalog {
               howTo: "Eller omuz genişliğinde, vücut baştan topuğa düz bir çizgide. Göğüs yere yaklaşana kadar in ve it.",
               caution: "Kalçanı düşürme ya da kaldırma; karnını sıkı tut."),
 
+        .init(id: "0066", name: "Göğüs press makinesi", muscle: .chest, equipment: "Makine",
+              howTo: "Koltuğu tutamaklar göğüs ortasına gelecek şekilde ayarla, tutamakları öne it ve kontrollü geri bırak.",
+              caution: "Sırtın desteğe yaslı kalsın; geri dönüşte ağırlık plakalarının birbirine çarpmasına izin verme."),
+        .init(id: "0078", name: "Smith bench press", muscle: .chest, equipment: "Smith makinesi",
+              howTo: "Sehpayı barın altına göğüs hizasına koy, barı kancalardan çıkar, göğsüne indir ve it.",
+              caution: "Bar sabit bir rayda gider; sehpanın yerini ilk setten önce kontrol et, bar boyun hizasına inmesin."),
+        .init(id: "0057", name: "Kablo fly (düz sehpa)", muscle: .chest, equipment: "Kablo",
+              howTo: "İki alt makaranın arasındaki sehpaya uzan, kolları hafif bükük halde yanlardan yukarıda birleştir.",
+              caution: "Kolları omuz hizasının altına indirme; dirsek açısını hareket boyunca sabit tut."),
+        .init(id: "0060", name: "Eğimli kablo fly", muscle: .chest, equipment: "Kablo",
+              howTo: "Eğimli sehpada, alt makaraların kablolarını yay çizerek üst göğsün üstünde birleştir.",
+              caution: "Hafif kiloyla çalış; omzunda sıkışma hissedersen açıyı küçült."),
+
         // Sırt
         .init(id: "0087", name: "Barfiks", muscle: .back, equipment: "Barfiks barı",
               howTo: "Barı avuçlar öne bakacak şekilde tut, çene barı geçene kadar çekil, kontrollü in.",
@@ -63,6 +76,13 @@ enum ExerciseCatalog {
               howTo: "Kalça pede dayalı, gövdeni öne indir ve vücut düz bir çizgi olana kadar yüksel.",
               caution: "Üstte belini fazla bükme; düz çizgide dur."),
 
+        .init(id: "0096", name: "Lat pulldown (V tutamak)", muscle: .back, equipment: "Kablo",
+              howTo: "V tutamağı göğsünün üst kısmına çek, dirsekleri aşağı ve geriye indir, yavaşça bırak.",
+              caution: "Geriye fazla yaslanma; çekerken omuzlarını kulaklarından uzak tut."),
+        .init(id: "0092", name: "Düz kol pushdown", muscle: .back, equipment: "Kablo",
+              howTo: "Kollar düz, barı yukarıdan kalçana doğru yay çizerek indir ve kontrollü bırak.",
+              caution: "Dirsekleri bükerek triceps'e kaçırma; hareket omuzdan olsun."),
+
         // Omuz
         .init(id: "0004", name: "Oturarak military press", muscle: .shoulders, equipment: "Bar",
               howTo: "Sırt destekli otur, barı çene hizasından başının üstüne it ve geri indir.",
@@ -79,6 +99,16 @@ enum ExerciseCatalog {
         .init(id: "0030", name: "Barbell shrug", muscle: .shoulders, equipment: "Bar",
               howTo: "Barı önde tut, omuzlarını kulaklarına doğru kaldır, kısa bekle ve indir.",
               caution: "Omuzlarını döndürme; düz yukarı ve aşağı hareket et."),
+
+        .init(id: "0035", name: "Kablo arka omuz açış", muscle: .shoulders, equipment: "Kablo",
+              howTo: "Oturarak öne eğil, alt makaraların kablolarını yanlara açarak omuz hizasına kaldır.",
+              caution: "Kürek kemiklerini değil arka omzu çalıştırmaya odaklan; hafif kilo yeterli."),
+        .init(id: "0008", name: "Kablo öne kaldırış", muscle: .shoulders, equipment: "Kablo",
+              howTo: "Alt makaraya sırtın dönük, tutamağı kol hafif bükük halde önden omuz hizasına kaldır.",
+              caution: "Gövdenle savurma, omuz hizasını geçme."),
+        .init(id: "0015", name: "Kablo upright row", muscle: .shoulders, equipment: "Kablo",
+              howTo: "Barı alt makaradan tut, dirsekleri yanlara açarak barı göğüs hizasına çek.",
+              caution: "Barı çeneye kadar çekme; omuzda sıkışma olursa daha aşağıda dur."),
 
         // Bacak
         .init(id: "0122", name: "Squat", muscle: .legs, equipment: "Bar",
@@ -112,6 +142,31 @@ enum ExerciseCatalog {
               howTo: "Sırtüstü uzan, dizler bükük. Kalçanı sıkarak vücudun düz bir çizgi olana kadar kaldır.",
               caution: "Yukarıda belini değil kalçanı sık; bel fazla kavislenmesin."),
 
+        .init(id: "0123", name: "Hack squat makinesi", muscle: .legs, equipment: "Makine",
+              howTo: "Omuzlar pedlerin altında, ayaklar platformda omuz genişliğinde; dizleri bükerek in ve it.",
+              caution: "Dizler içe kaçmasın, topuklar platformdan kalkmasın. Üstte dizleri kilitleme."),
+        .init(id: "0124", name: "Smith squat", muscle: .legs, equipment: "Smith makinesi",
+              howTo: "Bar omuzlarının arkasında, ayaklar biraz önde; çömel ve topuklardan iterek kalk.",
+              caution: "Ayak yerini ilk tekrardan önce ayarla; dizler ayak uçlarıyla aynı yöne baksın."),
+        .init(id: "0156", name: "Abduktör makinesi", muscle: .legs, equipment: "Makine",
+              howTo: "Makinede otur, pedleri bacaklarınla dışa doğru it ve yavaşça geri bırak.",
+              caution: "Hareketi kalçanla yap, gövdeni öne arkaya sallama."),
+        .init(id: "0157", name: "Adduktör makinesi", muscle: .legs, equipment: "Makine",
+              howTo: "Makinede otur, pedleri bacaklarınla içe doğru sık ve yavaşça aç.",
+              caution: "Başlangıçta açıklığı zorlama; iç bacakta rahat gerilme yeterli."),
+        .init(id: "0273", name: "Leg press'te calf raise", muscle: .legs, equipment: "Makine",
+              howTo: "Leg press'te ayak uçların platformun alt kenarında, bacaklar düz; platformu ayak bileğinle it.",
+              caution: "Dizlerini kilitleme ama bükme de; ayakların platformdan kaymayacak şekilde dursun."),
+        .init(id: "0279", name: "Oturarak calf raise", muscle: .legs, equipment: "Makine",
+              howTo: "Makinede otur, ped dizlerinin üstünde; topuklarını kaldırıp yavaşça indir.",
+              caution: "Tam aşağı inip tam yüksel; zıplar gibi hızlı yapma."),
+        .init(id: "0282", name: "Makinede ayakta calf raise", muscle: .legs, equipment: "Makine",
+              howTo: "Omuzlar pedlerin altında, ayak uçlarında yüksel ve kontrollü in.",
+              caution: "Dizler hafif bükük ve sabit kalsın; hareket yalnızca ayak bileğinden olsun."),
+        .init(id: "0112", name: "Kablo kalça kickback", muscle: .legs, equipment: "Kablo",
+              howTo: "Ayak bileğine kablo bağla, bacağını düz halde geriye it ve yavaşça geri getir.",
+              caution: "Belini kavislendirme; hareketi kalçayı sıkarak yap."),
+
         // Kol
         .init(id: "0211", name: "Barbell biceps curl", muscle: .arms, equipment: "Bar",
               howTo: "Barı avuçlar öne bakacak şekilde tut, dirsekleri bükerek omuzlara kaldır ve indir.",
@@ -138,6 +193,25 @@ enum ExerciseCatalog {
               howTo: "Gövde dik, dirsekleri bükerek aşağı in ve kolları düzleştirerek yüksel.",
               caution: "Omuz önünde baskı hissedersen daha az in."),
 
+        .init(id: "0253", name: "Biceps curl makinesi", muscle: .arms, equipment: "Makine",
+              howTo: "Kolların pedin üstünde, tutamakları omuzlarına doğru kaldır ve yavaşça indir.",
+              caution: "Koltuğu dirseklerin makinenin dönme noktasıyla aynı hizada olacak şekilde ayarla."),
+        .init(id: "0236", name: "Preacher curl makinesi", muscle: .arms, equipment: "Makine",
+              howTo: "Kolların pedde, tutamakları yukarı kaldır ve kontrollü indir.",
+              caution: "Aşağıda kolları zorla kilitleme; omzunla yardım etme."),
+        .init(id: "0212", name: "Kablo biceps curl", muscle: .arms, equipment: "Kablo",
+              howTo: "Alt makaradaki barı avuçlar yukarı bakacak şekilde omuzlarına doğru kaldır.",
+              caution: "Dirsekler gövdenin yanında sabit kalsın, gövdeyle savurma."),
+        .init(id: "0216", name: "Halatla hammer curl", muscle: .arms, equipment: "Kablo",
+              howTo: "Halatı alt makaradan avuçlar birbirine bakacak şekilde tut, yukarı kaldır ve indir.",
+              caution: "Bilekler düz kalsın; dirsekler ileri kaymasın."),
+        .init(id: "0210", name: "Triceps extension makinesi", muscle: .arms, equipment: "Makine",
+              howTo: "Dirsekler pedde, tutamakları kollar düzleşene kadar it ve yavaşça geri bırak.",
+              caution: "Dirseklerin makinenin dönme noktasıyla hizalı olsun; omuzlarını kaldırma."),
+        .init(id: "0171", name: "Dips makinesi", muscle: .arms, equipment: "Makine",
+              howTo: "Oturup tutamakları kollar düzleşene kadar aşağı it, yavaşça geri bırak.",
+              caution: "Omuzlarını öne düşürme; gövden dik kalsın."),
+
         // Karın
         .init(id: "0291", name: "Mekik (crunch)", muscle: .core, equipment: "Vücut ağırlığı",
               howTo: "Sırtüstü uzan, dizler bükük. Omuzlarını yerden kaldırarak karnını sık ve yavaşça in.",
@@ -151,6 +225,9 @@ enum ExerciseCatalog {
         .init(id: "0021", name: "Bacak kaldırma", muscle: .core, equipment: "Vücut ağırlığı",
               howTo: "Sırtüstü uzan, bacakları düz halde dik olana kadar kaldır ve yavaşça indir.",
               caution: "Belin yerden kalkmasın; zorlanırsan dizleri hafif bük."),
+        .init(id: "0288", name: "Kablolu crunch (diz üstü)", muscle: .core, equipment: "Kablo",
+              howTo: "Halatı başının yanında tut, diz üstünde karnını sıkarak gövdeni aşağı kıvır ve yavaşça kalk.",
+              caution: "Hareketi kalçadan oturarak değil, karnını bükerek yap; halatı kollarla çekme."),
     ]
 
     static func entry(_ id: String) -> CatalogExercise? { all.first { $0.id == id } }
