@@ -24,7 +24,8 @@ struct OverloadApp: App {
         }
         ExerciseCatalog.seed(into: container.mainContext)
         #if DEBUG
-        if Demo.isOn { Demo.seed(container.mainContext) }
+        // "fresh" opens an empty in-memory store (first-run flow for screen recordings).
+        if Demo.isOn, Demo.screen != "fresh" { Demo.seed(container.mainContext) }
         #endif
     }
 

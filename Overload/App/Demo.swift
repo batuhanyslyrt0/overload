@@ -6,10 +6,18 @@ import SwiftData
 /// launch argument `-OverloadDemo <screen>`; it uses an in-memory store, so the
 /// person's own data is never touched.
 enum Demo {
+    /// `-OverloadDemo fresh` also stays on for later launches from the home screen
+    /// (so a screen recording can start from tapping the icon); `-OverloadDemo off` ends it.
     static let screen: String? = {
         let args = ProcessInfo.processInfo.arguments
-        guard let index = args.firstIndex(of: "-OverloadDemo"), args.indices.contains(index + 1) else { return nil }
-        return args[index + 1]
+        let defaults = UserDefaults.standard
+        if let index = args.firstIndex(of: "-OverloadDemo"), args.indices.contains(index + 1) {
+            let value = args[index + 1]
+            if value == "fresh" { defaults.set(true, forKey: "demoFreshSticky") }
+            if value == "off" { defaults.removeObject(forKey: "demoFreshSticky"); return nil }
+            return value
+        }
+        return defaults.bool(forKey: "demoFreshSticky") ? "fresh" : nil
     }()
 
     static var isOn: Bool { screen != nil }
