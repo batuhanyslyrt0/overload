@@ -1,21 +1,16 @@
-1. SCREEN RECORDING
-Attached in this section: recorded on a physical iPhone 14 Pro Max running iOS 27.2.1. It starts with launching the app from the Home Screen and shows the typical flow: creating a program from a template, starting a workout, entering weight and reps, ticking sets (rest timer), finishing the workout, history and progress chart, the exercise library with drawings and favorites, and the Body tab. The app has no account registration, no login, no user-generated content shared with others and no paid content.
+1. SUMMARY
+Overload is a free workout log (Turkish interface). It has no server and no Overload account. Everything except the optional ChatGPT chat works without signing in.
 
-2. PURPOSE AND AUDIENCE
-Overload is a free workout log for people who train at the gym and used to write their exercises, sets, reps and weights in a paper notebook. It replaces the notebook: you build a program, log each set during the workout, and see your progress (estimated 1RM per exercise, weekly summary). Target audience: Turkish-speaking gym-goers, beginners included (two starter templates and an exercise library with short how-to and safety notes).
+2. NEW IN 1.1: OPTIONAL CHATGPT CHAT
+Today tab ("Bugün") > scroll down > "ChatGPT ile program hazırla". The person signs in with their OWN ChatGPT account on OpenAI's page (OpenAI's "Sign in with ChatGPT", plan usage) and asks for a workout program. The account is used only to reach the ChatGPT service; it is not a login for Overload. Nothing is sold in the app and no external purchase is offered.
+Consent (guideline 5.1.2(i)): before sign-in, a screen says exactly what is sent and to whom (OpenAI): messages and the exercise list (names and favorites). The weights and reps of the last sets are sent only if the person turns that switch on. Body weight, HealthKit data and photos are never sent. "ChatGPT ile devam et" is the agreement; closing the screen sends nothing. Signing out: Settings ("Ayarlar") > ChatGPT.
+Testing: this needs a ChatGPT account with a Plus or Pro plan. We have no separate demo account, because the accounts belong to OpenAI's customers. The third App Store screenshot shows the result. If you need a video of the chat, please tell us and we will send one.
 
-3. HOW TO USE (no login or sample files needed)
-- Today tab ("Bugün") > "Önce bir program oluştur" > pick a template > "Bu şablonu ekle".
-- Tap a day (e.g. "Push") to start a workout. Type weight (KG) and reps (TEKRAR), tap the circle to tick a set; a rest timer starts. Tap "Bitir" to finish.
-- History tab ("Geçmiş") shows finished workouts and per-exercise progress charts.
-- Exercises tab ("Hareketler"): exercise drawings, how-to text, star to add favorites; "+" adds your own exercise with an optional photo.
-- Body tab ("Vücut"): body weight. "+" adds weight by hand. With a Xiaomi Mi Smart Scale 2 nearby, stepping on the scale while this tab is open records the weight. "Sağlık'tan kiloları al" imports weight from Apple Health.
+3. HOW TO USE THE REST
+- Today > "Serbest antrenman aç" > add exercises > "Antrenmanı başlat" starts the clock. Enter weight and reps, tap the check to tick a set, "Bitir" to finish.
+- Or Programs ("Programlar") > pick a template, then tap a day on Today.
+- Body ("Vücut"): "+" adds weight by hand; with a Xiaomi Mi Smart Scale 2 the app reads the broadcast weight over Bluetooth and never connects to it. "Sağlık'tan kiloları al" imports from Apple Health.
+- The camera is used only to attach a photo of a gym machine to an exercise.
 
-4. EXTERNAL SERVICES
-None. The app has no server, no account, no analytics, no ads and no AI services; it makes no network requests. All data is stored on the device with SwiftData. Optional system frameworks: HealthKit (read body weight, optionally write scale readings), Core Bluetooth (passively reads the weight broadcast by a Xiaomi Mi Smart Scale 2; it never connects or sends data), camera/photo library (only to attach a photo of a gym machine to an exercise).
-
-5. REGIONAL DIFFERENCES
-None. The app works the same in all regions. The interface is in Turkish only. It is not offered in China mainland.
-
-6. THIRD-PARTY MATERIAL AND REGULATION
-Exercise drawings are from Everkinetic (Greg Priday), licensed under Creative Commons Attribution-ShareAlike 4.0: https://github.com/everkinetic/data (license file: https://github.com/everkinetic/data/blob/main/LICENSE.md). Attribution is shown in the app under Settings ("Ayarlar") > "Hakkında" and in the App Store description. The app is not a medical device and gives no medical advice. Privacy policy: https://batuhanyslyrt0.github.io/overload-privacy/
+4. OTHER
+Same in all regions; not offered in China mainland. Not a medical device. Exercise drawings: Everkinetic, CC BY-SA 4.0 (credited in Settings). Source code: https://github.com/batuhanyslyrt0/overload. Privacy policy: https://batuhanyslyrt0.github.io/overload-privacy/

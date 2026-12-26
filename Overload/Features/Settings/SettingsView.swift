@@ -95,6 +95,8 @@ struct SettingsView: View {
                             .font(.footnote)
                     }
                     .pageRow()
+                    Link("Kaynak kodu (GitHub)", destination: URL(string: "https://github.com/batuhanyslyrt0/overload")!)
+                        .font(.footnote).pageRow()
                     LabeledContent("Sürüm", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                         .pageRow()
                 } header: { PageHeader(title: "Hakkında") }

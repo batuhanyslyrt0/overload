@@ -9,13 +9,9 @@ No API key, no server. Code: `Overload/Services/ChatGPT`, `Overload/Features/Coa
 - Sent: messages, exercise names and favorites; last sets per exercise only if switched on. Never: body weight, photos.
 - Needs ChatGPT Plus or Pro according to the developer docs.
 
-## Before an App Store release
+## App Store
 
-`CoachFeature.isAvailable` is false in Release builds. To switch it on:
-
-1. OpenAI's self-serve path covers open-source and personal/local apps. Either publish the source or get accepted through https://openai.com/form/sign-in-with-chatgpt-interest/.
-2. Update the App Store privacy answers, `PrivacyInfo.xcprivacy`, `Docs/Site` and the store texts (they say no data leaves the phone).
-3. Review notes: explain the consent screen (guideline 5.1.2(i)) and give the reviewer a way to test.
-4. The button has no ChatGPT logo; the logo needs OpenAI's brand permission.
+On since 1.1 (`CoachFeature.isAvailable`). OpenAI's docs describe the self-serve path for open-source and locally hosted apps; paid or remotely hosted apps need https://openai.com/form/sign-in-with-chatgpt-interest/. Overload is free, has no server and its source is public. The docs do not mention App Store distribution.
+The button has no ChatGPT logo; the logo needs OpenAI's brand permission.
 
 OpenAI's DevKit is under a noncommercial licence; none of its code is used here.

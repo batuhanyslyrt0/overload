@@ -25,7 +25,7 @@ xcrun simctl install "$DEVICE" "$DERIVED/Build/Products/Debug-iphonesimulator/Ov
 shoot() { # screen file
   xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$DEVICE" "$BUNDLE" -AppleLanguages "(tr)" -AppleLocale tr_TR -OverloadDemo "$1" >/dev/null
-  sleep "${WAIT:-20}"
+  sleep "${WAIT:-8}"
   mkdir -p "$OUT"
   xcrun simctl io "$DEVICE" screenshot "$OUT/$2.png" >/dev/null
   echo "  $OUT/$2.png"
@@ -37,14 +37,16 @@ sleep 25
 
 shoot today 1-bugun
 shoot workout 2-antrenman
-shoot exercise 3-hareket
-shoot library 4-favoriler
-shoot body 5-vucut
+shoot coach 3-chatgpt
+shoot exercise 4-hareket
+shoot library 5-favoriler
+shoot body 6-vucut
 
 xcrun simctl status_bar "$DEVICE" clear
 
 # 6.3" (1206x2622) copies; JPEG has no alpha.
 mkdir -p "Docs/AppStore/Screenshots-6.3in"
+rm -f Docs/AppStore/Screenshots-6.3in/*.jpg
 for f in "$OUT"/*.png; do
   name=$(basename "$f" .png)
   sips -z 2622 1206 -s format jpeg -s formatOptions 95 "$f" \

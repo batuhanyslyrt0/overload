@@ -3,15 +3,9 @@ import Observation
 import SwiftData
 
 enum CoachFeature {
-    /// Off in App Store builds until the plan-usage requirements are settled
-    /// (OpenAI allows it for open-source and personal apps). See Docs/ChatGPT.md.
-    static var isAvailable: Bool {
-        #if DEBUG
-        true
-        #else
-        false
-        #endif
-    }
+    /// OpenAI's self-serve plan usage is for open-source apps; the source is public. See Docs/ChatGPT.md.
+    /// Set to false to ship a build without the ChatGPT chat.
+    static let isAvailable = true
 }
 
 struct CoachMessage: Identifiable {

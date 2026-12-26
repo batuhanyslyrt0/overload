@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overload: gizlilik ve destek</title>
 <style>
-  :root { --paper:#F6F2EA; --ink:#1F1D1A; --muted:#756E61; --rule:#DCD3C2; --red:#B3261E; }
-  @media (prefers-color-scheme: dark) { :root { --paper:#1A1916; --ink:#EEE9DE; --muted:#A39C8B; --rule:#3A372F; --red:#E36357; } }
+  :root { --paper:#E8EAEC; --ink:#141414; --muted:#5C6166; --rule:#C9CDD1; --red:#0A4DAD; }
+  @media (prefers-color-scheme: dark) { :root { --paper:#101112; --ink:#F4F4F4; --muted:#A0A5AA; --rule:#33363A; --red:#7FB0FF; } }
   body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 -apple-system, system-ui, sans-serif; }
   main { max-width:680px; margin:0 auto; padding:48px 20px 64px; }
-  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight:400; }
+  h1, h2 { font-weight:800; }
   h1 { font-size:34px; margin:0 0 4px; }
   h2 { font-size:22px; margin:36px 0 8px; border-bottom:1px solid var(--rule); padding-bottom:6px; }
   p.lead { color:var(--muted); margin-top:0; }
@@ -20,14 +20,15 @@
 <body>
 <main>
 <h1>Overload</h1>
-<p class="lead">Ücretsiz antrenman defteri. Hesap yok, reklam yok, veriler telefonunda kalır.</p>
+<p class="lead">Ücretsiz antrenman defteri. Reklam yok, kayıtların telefonunda kalır.</p>
 
 <h2>Gizlilik politikası</h2>
-<p>Overload hiçbir kişisel veri toplamaz, saklamaz veya paylaşmaz. Uygulamanın sunucusu yoktur ve internete veri göndermez.</p>
+<p>Overload'un sunucusu yoktur; geliştirici sana ait hiçbir veriyi almaz ve göremez. Uygulama yalnızca isteğe bağlı ChatGPT bölümünü kullanırsan internete bağlanır.</p>
 <p><b>Antrenman kayıtları:</b> Programların, setlerin, kilo ve tekrarların, vücut ağırlığı ölçümlerin ve eklediğin fotoğraflar yalnızca telefonundaki uygulama veritabanında tutulur. iCloud eşitlemesi kullanılmaz. Uygulamayı silersen bu veriler de silinir.</p>
 <p><b>Apple Sağlık:</b> İzin verirsen Overload, Sağlık'taki kilo ölçümlerini okur ve istersen tartıdan aldığı kilo ölçümünü Sağlık'a yazar. Sağlık verileri reklam, pazarlama veya başka bir amaçla kullanılmaz ve kimseyle paylaşılmaz.</p>
 <p><b>Bluetooth:</b> Overload, Xiaomi Mi Smart Scale 2 tartısının yayınladığı kilo ölçümünü dinler. Tartıya bağlanmaz ve hiçbir cihaza veri göndermez.</p>
 <p><b>Kamera ve fotoğraflar:</b> Bir harekete fotoğraf eklemek istersen kullanılır. Fotoğraf yalnızca telefonunda kalır.</p>
+<p><b>ChatGPT ile program hazırlama (isteğe bağlı):</b> Kendi ChatGPT hesabınla giriş yaparsan yazdığın mesajlar, hareket listen (hareket adları ve favorilerin) ve yalnızca sen açarsan son setlerindeki ağırlık ve tekrarlar doğrudan telefonundan OpenAI'a gönderilir ve ChatGPT hesabınla ilişkilendirilir. Vücut kilon, Sağlık verilerin ve fotoğrafların gönderilmez. Bu bilgilerin OpenAI'daki kullanımı <a href="https://openai.com/policies/privacy-policy/">OpenAI gizlilik politikasına</a> tabidir. Giriş bilgilerin (hesabının e-postası dahil) yalnızca telefonunun anahtar zincirinde tutulur; sohbet uygulama kapanınca silinir. Göndermeden önce onayın istenir; Ayarlar'dan çıkış yaparak istediğin an bağlantıyı kesebilirsin.</p>
 <p>Overload takip yapmaz, analiz veya reklam araçları içermez.</p>
 
 <h2>Destek</h2>
@@ -35,12 +36,13 @@
 <p><b>Tartı okumuyorsa:</b> Vücut sekmesi açıkken tartıya çık. Bluetooth'un açık ve Ayarlar &gt; Overload'da Bluetooth izninin verilmiş olduğundan emin ol.</p>
 
 <h2>Lisanslar</h2>
+<p>Overload açık kaynaktır (MIT): <a href="https://github.com/batuhanyslyrt0/overload">github.com/batuhanyslyrt0/overload</a></p>
 <p>Hareket çizimleri: <a href="https://github.com/everkinetic/data">Everkinetic</a> (Greg Priday), <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>. Çizimlerin arka planı kaldırılıp renkleri uyarlanmıştır; değiştirilmiş halleri de CC BY-SA 4.0 lisanslıdır.</p>
 
 <h2 lang="en">In English</h2>
-<p lang="en">Overload does not collect, store or share any personal data. It has no server and sends nothing over the internet. Workouts, body weight and photos stay in the app's database on the phone; there is no iCloud sync. With permission, it reads body weight from Apple Health and can write scale readings to it; Health data is never used for advertising or shared. Bluetooth is used only to listen to the weight broadcast by a Xiaomi Mi Smart Scale 2. No tracking, analytics or ads.</p>
+<p lang="en">Overload has no server; the developer receives none of your data. The app goes online only for the optional ChatGPT chat: if you sign in with your own ChatGPT account and agree, your messages, your exercise list (names and favorites) and, only if you switch it on, the weights and reps of your last sets go directly from your phone to OpenAI, linked to your ChatGPT account and subject to the <a href="https://openai.com/policies/privacy-policy/">OpenAI privacy policy</a>. Body weight, Health data and photos are never sent. Sign-in details (including the account email) stay in the phone's keychain; signing out in Settings ends the connection. Workouts, body weight and photos stay in the app's database on the phone; there is no iCloud sync. With permission, it reads body weight from Apple Health and can write scale readings to it; Health data is never used for advertising or shared. Bluetooth is used only to listen to the weight broadcast by a Xiaomi Mi Smart Scale 2. No tracking, analytics or ads.</p>
 
-<p><small>Son güncelleme: 24 Kasım 2026</small></p>
+<p><small>Son güncelleme: 26 Aralık 2026</small></p>
 </main>
 </body>
 </html>

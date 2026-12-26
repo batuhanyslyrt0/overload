@@ -1,6 +1,8 @@
 # Overload
 
-Free iPhone workout log (Turkish UI). SwiftUI + SwiftData, iOS 18+, Swift 6. No iCloud; workout data stays on the phone. The optional ChatGPT chat (debug builds for now, see `Docs/ChatGPT.md`) is the only thing that uses the network.
+Free iPhone workout log (Turkish UI). SwiftUI + SwiftData, iOS 18+, Swift 6. No iCloud; workout data stays on the phone. The optional ChatGPT chat (see `Docs/ChatGPT.md`) is the only thing that uses the network.
+
+App Store: https://apps.apple.com/tr/app/overload-antrenman-defteri/id6838478921
 
 ## Features
 
@@ -22,6 +24,10 @@ From [Everkinetic](https://github.com/everkinetic/data) by Greg Priday, CC BY-SA
 `Tools/import_everkinetic.py` removes the white background group and sets the line colour so the
 drawings can be tinted; the changed files in `Overload/Assets.xcassets/Exercises` stay CC BY-SA 4.0.
 Attribution is shown in Settings > Hakkında.
+
+## License
+
+Code: MIT, see `LICENSE`. Exercise drawings (`Overload/Assets.xcassets/Exercises`): CC BY-SA 4.0, see above.
 
 ## Build
 
