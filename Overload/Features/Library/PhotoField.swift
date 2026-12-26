@@ -32,7 +32,7 @@ struct PhotoField: View {
             }
             .buttonStyle(.borderless)
             .font(.subheadline)
-            .foregroundStyle(Ink.red)
+            .foregroundStyle(Ink.action)
         }
         .onChange(of: item) { _, newItem in
             guard let newItem else { return }

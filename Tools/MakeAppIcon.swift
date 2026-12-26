@@ -1,9 +1,8 @@
 // Draws Overload's app icons (light, dark, tinted) as 1024×1024 PNGs.
 // Run from the project folder:  swift Tools/MakeAppIcon.swift
 //
-// Design ("Defter"): a notebook page with faint ruled lines and a red margin,
-// an ink barbell across the middle and a red upward chevron above it
-// (progressive overload: the weight goes up).
+// Design: the sleeve of a bar loaded with competition plates, seen from the side,
+// each plate taller than the one before (progressive overload).
 import AppKit
 import CoreGraphics
 import ImageIO
@@ -12,67 +11,30 @@ import UniformTypeIdentifiers
 let size: CGFloat = 1024
 let outputFolder = URL(fileURLWithPath: "Overload/Assets.xcassets/AppIcon.appiconset", isDirectory: true)
 
-struct Palette {
-    var paper: CGColor
-    var rule: CGColor
-    var margin: CGColor
-    var ink: CGColor
-    var accent: CGColor
-}
+struct Palette { var floor: CGColor; var bar: CGColor; var plates: [CGColor] }
 
-func rgb(_ hex: UInt32, alpha: CGFloat = 1) -> CGColor {
+func rgb(_ hex: UInt32) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
-}
-
-func rounded(_ rect: CGRect, _ radius: CGFloat) -> CGPath {
-    CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
 }
 
 func drawIcon(_ p: Palette, to url: URL) throws {
-    let space = CGColorSpace(name: CGColorSpace.sRGB)!
     guard let c = CGContext(data: nil, width: Int(size), height: Int(size), bitsPerComponent: 8, bytesPerRow: 0,
-                            space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
     else { throw CocoaError(.featureUnsupported) }
-
-    // Paper (opaque, as App Store icons must be)
-    c.setFillColor(p.paper)
+    c.setFillColor(p.floor)
     c.fill(CGRect(x: 0, y: 0, width: size, height: size))
-
-    // Ruled lines and the red margin of a notebook page
-    c.setFillColor(p.rule)
-    for i in 1...6 {
-        c.fill(CGRect(x: 0, y: CGFloat(i) * 146 - 4, width: size, height: 8))
+    func block(_ x: CGFloat, _ width: CGFloat, _ height: CGFloat, _ radius: CGFloat, _ color: CGColor) {
+        c.setFillColor(color)
+        c.addPath(CGPath(roundedRect: CGRect(x: x, y: (size - height) / 2, width: width, height: height),
+                         cornerWidth: radius, cornerHeight: radius, transform: nil))
+        c.fillPath()
     }
-    c.setFillColor(p.margin)
-    c.fill(CGRect(x: 92, y: 0, width: 10, height: size))
-
-    // Barbell, centred slightly below the middle
-    let cy: CGFloat = 450
-    c.setFillColor(p.ink)
-    c.addPath(rounded(CGRect(x: 176, y: cy - 20, width: 672, height: 40), 20))      // bar
-    c.fillPath()
-    for side in [-1.0, 1.0] as [CGFloat] {
-        let x0 = size / 2 + side * 205
-        // inner big plate, outer smaller plate, collar
-        let plates: [(dx: CGFloat, w: CGFloat, h: CGFloat)] = [(0, 64, 300), (side * 78, 50, 218), (side * 140, 24, 100)]
-        for plate in plates {
-            let x = x0 + plate.dx - plate.w / 2
-            c.addPath(rounded(CGRect(x: x, y: cy - plate.h / 2, width: plate.w, height: plate.h), plate.w * 0.32))
-            c.fillPath()
-        }
+    block(-40, 1104, 64, 0, p.bar)
+    let heights: [CGFloat] = [300, 450, 600, 750]
+    for (index, height) in heights.enumerated() {
+        block(170 + CGFloat(index) * 176, 156, height, 30, p.plates[index])
     }
-
-    // Red upward chevron above the bar
-    c.setStrokeColor(p.accent)
-    c.setLineWidth(58)
-    c.setLineCap(.round)
-    c.setLineJoin(.round)
-    c.move(to: CGPoint(x: size / 2 - 120, y: 700))
-    c.addLine(to: CGPoint(x: size / 2, y: 820))
-    c.addLine(to: CGPoint(x: size / 2 + 120, y: 700))
-    c.strokePath()
-
     guard let image = c.makeImage(),
           let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)
     else { throw CocoaError(.fileWriteUnknown) }
@@ -80,13 +42,10 @@ func drawIcon(_ p: Palette, to url: URL) throws {
     guard CGImageDestinationFinalize(dest) else { throw CocoaError(.fileWriteUnknown) }
 }
 
-let light = Palette(paper: rgb(0xF6F2EA), rule: rgb(0xE4DCCB), margin: rgb(0xE9B9B3),
-                    ink: rgb(0x1F1D1A), accent: rgb(0xB3261E))
-let dark = Palette(paper: rgb(0x1A1916), rule: rgb(0x2A2824), margin: rgb(0x4A2724),
-                   ink: rgb(0xEEE9DE), accent: rgb(0xE36357))
+let light = Palette(floor: rgb(0xE8EAEC), bar: rgb(0x7D848A), plates: [0x0B7A3B, 0xFFC61A, 0x0A4DAD, 0xC8102E].map(rgb))
+let dark = Palette(floor: rgb(0x17181A), bar: rgb(0x767C82), plates: [0x1F9D55, 0xFFC61A, 0x2F74DB, 0xE0313F].map(rgb))
 // Tinted icons are drawn in greyscale; iOS applies the person's tint colour.
-let tinted = Palette(paper: rgb(0x000000), rule: rgb(0x000000), margin: rgb(0x000000),
-                     ink: rgb(0xFFFFFF), accent: rgb(0xB0B0B0))
+let tinted = Palette(floor: rgb(0x000000), bar: rgb(0x5A5A5A), plates: [0x8C8C8C, 0xB2B2B2, 0xD8D8D8, 0xFFFFFF].map(rgb))
 
 try FileManager.default.createDirectory(at: outputFolder, withIntermediateDirectories: true)
 try drawIcon(light, to: outputFolder.appendingPathComponent("AppIcon.png"))

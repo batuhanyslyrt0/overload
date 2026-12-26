@@ -21,10 +21,10 @@ struct BodyView: View {
                     if let latest = weights.first {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(Format.kg(latest.kg)).font(.serif(.largeTitle)).foregroundStyle(Ink.ink)
+                                Text(Format.kg(latest.kg)).font(.system(size: 56, weight: .heavy).width(.condensed)).foregroundStyle(Ink.ink)
                                 Text("kg").foregroundStyle(Ink.muted)
                             }
-                            Text("\(latest.date.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR")))) · \(latest.sourceTitle)")
+                            Text("\(latest.date.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR")))), \(latest.source == "scale" ? "tartıdan" : latest.source == "health" ? "Sağlık'tan" : "elle eklendi")")
                                 .font(.footnote).foregroundStyle(Ink.muted)
                             if let bmi = Formulas.bmi(kg: latest.kg, heightCm: heightCm) {
                                 Text("Vücut kitle indeksi \(Format.kg(bmi))").font(.footnote).foregroundStyle(Ink.muted)
@@ -76,7 +76,7 @@ struct BodyView: View {
                 if HealthSync.isAvailable {
                     Section {
                         Button("Sağlık'tan kiloları al") { importFromHealth() }
-                            .foregroundStyle(Ink.red).pageRow()
+                            .foregroundStyle(Ink.action).pageRow()
                     } footer: {
                         Text(healthMessage ?? "Xiaomi'nin uygulaması kiloyu Sağlık'a yazıyorsa buradan alabilirsin.")
                             .foregroundStyle(Ink.muted)
@@ -203,7 +203,7 @@ private struct ScaleStatus: View {
     }
 
     private var color: Color {
-        if case .done = state { return Ink.red }
+        if case .done = state { return Ink.done }
         return Ink.muted
     }
 }
@@ -217,7 +217,7 @@ private struct WeightChart: View {
                 .foregroundStyle(Ink.ink)
                 .interpolationMethod(.monotone)
             PointMark(x: .value("Tarih", weight.date), y: .value("kg", weight.kg))
-                .foregroundStyle(Ink.red)
+                .foregroundStyle(Ink.action)
                 .symbolSize(16)
         }
         .chartYScale(domain: .automatic(includesZero: false))

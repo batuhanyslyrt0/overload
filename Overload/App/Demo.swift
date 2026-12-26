@@ -43,8 +43,9 @@ enum Demo {
                                       "0122": 60, "0118": 50, "0127": 100, "0117": 30, "0281": 40]
         let step: [String: Double] = ["0042": 2.5, "0122": 2.5, "0118": 2.5, "0127": 10, "0093": 2.5, "0025": 2.5]
         for (date, day, week) in sessions {
-            let workout = Workout(title: "\(program.name) · \(day.name)", day: day)
+            let workout = Workout(title: "\(day.name), \(program.name)", day: day)
             context.insert(workout)
+            workout.begun = true
             workout.startedAt = date.addingTimeInterval(7 * 3600 + 30 * 60)
             workout.finishedAt = workout.startedAt.addingTimeInterval(62 * 60)
             for (order, planned) in day.orderedItems.enumerated() {
@@ -73,7 +74,9 @@ enum Demo {
         }
 
         if screen == "workout" {
-            let workout = WorkoutFactory.start(day: days[2], in: context)
+            let workout = WorkoutFactory.prepare(day: days[2], in: context)
+            workout.begun = true
+            workout.startedAt = .now.addingTimeInterval(-14 * 60)
             for log in workout.orderedEntries.first?.orderedSets.prefix(2) ?? [] {
                 log.done = true
                 log.doneAt = .now

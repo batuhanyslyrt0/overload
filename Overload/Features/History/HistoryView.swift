@@ -77,20 +77,24 @@ struct WorkoutRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                Text(workout.title).font(.serif(.headline)).foregroundStyle(Ink.ink)
+                Text(workout.title).font(.display(.headline)).foregroundStyle(Ink.ink)
                 Spacer()
                 Text(workout.startedAt.formatted(.dateTime.weekday(.abbreviated).day().locale(Locale(identifier: "tr_TR"))))
                     .font(.caption).foregroundStyle(Ink.muted)
             }
-            Text("\(Format.duration(workout.duration)) · \(workout.doneSets.count) set · \(Format.volume(workout.volume))")
-                .font(.footnote).foregroundStyle(Ink.muted)
+            HStack(spacing: 14) {
+                Text(Format.duration(workout.duration))
+                Text("\(workout.doneSets.count) set")
+                Text(Format.volume(workout.volume))
+            }
+            .font(.footnote).foregroundStyle(Ink.muted)
         }
         .padding(.vertical, 2)
     }
 }
 
 struct WorkoutSummaryView: View {
-    let workout: Workout
+    @Bindable var workout: Workout
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
@@ -98,7 +102,9 @@ struct WorkoutSummaryView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent("Tarih", value: workout.startedAt.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "tr_TR")))).pageRow()
+                DatePicker("Başlangıç", selection: $workout.startedAt, in: ...(workout.finishedAt ?? .now)).pageRow()
+                DatePicker("Bitiş", selection: Binding(get: { workout.finishedAt ?? .now }, set: { workout.finishedAt = $0 }),
+                           in: workout.startedAt...Date.now).pageRow()
                 LabeledContent("Süre", value: Format.duration(workout.duration)).pageRow()
                 LabeledContent("Toplam yük", value: Format.volume(workout.volume)).pageRow()
             }
@@ -115,7 +121,7 @@ struct WorkoutSummaryView: View {
                         .pageRow()
                     }
                 } header: {
-                    Text(entry.exercise?.name ?? "Silinmiş hareket").font(.serif(.headline)).foregroundStyle(Ink.ink).textCase(nil)
+                    Text(entry.exercise?.name ?? "Silinmiş hareket").font(.display(.headline)).foregroundStyle(Ink.ink).textCase(nil)
                 }
             }
             Section {
@@ -123,13 +129,15 @@ struct WorkoutSummaryView: View {
             }
         }
         .paper()
+        .environment(\.locale, Locale(identifier: "tr_TR"))
+        .onDisappear { try? context.save() }
         .navigationTitle(workout.title)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Antrenman silinsin mi?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Sil", role: .destructive) {
+                dismiss()
                 context.delete(workout)
                 try? context.save()
-                dismiss()
             }
         }
     }

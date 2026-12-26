@@ -5,6 +5,7 @@ import SwiftUI
 struct OverloadApp: App {
     let container: ModelContainer
     @State private var scale = ScaleScanner()
+    @State private var coach = CoachSession()
 
     init() {
         Ink.applyAppearance()
@@ -33,7 +34,8 @@ struct OverloadApp: App {
         WindowGroup {
             RootView()
                 .environment(scale)
-                .tint(Ink.red)
+                .environment(coach)
+                .tint(Ink.action)
         }
         .modelContainer(container)
     }
@@ -46,7 +48,7 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Bugün", systemImage: "book.closed", value: .today) { TodayView() }
+            Tab("Bugün", systemImage: "dumbbell", value: .today) { TodayView() }
             Tab("Programlar", systemImage: "list.bullet.rectangle", value: .programs) { ProgramListView() }
             Tab("Geçmiş", systemImage: "chart.line.uptrend.xyaxis", value: .history) { HistoryView() }
             Tab("Hareketler", systemImage: "figure.strengthtraining.traditional", value: .library) { ExerciseLibraryView() }

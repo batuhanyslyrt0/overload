@@ -1,32 +1,37 @@
 import SwiftUI
 import UIKit
 
-/// "Defter" theme: cream paper, ink black, red ticks. Dark mode is a dim notebook.
+/// Colours come from the weight room: chalk-grey floor, white cards and the
+/// standard competition plate colours. Each plate colour has one job:
+/// yellow = start / live, blue = tappable, green = done, red = delete.
 enum Ink {
-    static let paper = Color(light: 0xF6F2EA, dark: 0x1A1916)
-    static let card = Color(light: 0xFCFAF5, dark: 0x24221E)
-    static let ink = Color(light: 0x1F1D1A, dark: 0xEEE9DE)
-    static let muted = Color(light: 0x756E61, dark: 0xA39C8B)
-    static let rule = Color(light: 0xDCD3C2, dark: 0x3A372F)
-    static let red = Color(light: 0xB3261E, dark: 0xE36357)
-    static let onInk = Color(light: 0xF6F2EA, dark: 0x1A1916)
+    static let paper = Color(light: 0xE8EAEC, dark: 0x000000)
+    static let card = Color(light: 0xFFFFFF, dark: 0x1C1D1F)
+    static let field = Color(light: 0xEEF0F1, dark: 0x2C2E31)
+    static let ink = Color(light: 0x111111, dark: 0xF5F5F5)
+    static let muted = Color(light: 0x5C6268, dark: 0x9DA3A8)
+    static let rule = Color(light: 0xD3D7DA, dark: 0x383B3E)
+    static let action = Color(light: 0x0A4DAD, dark: 0x74A9FF)
+    static let done = Color(light: 0x0B7A3B, dark: 0x35C06F)
+    static let danger = Color(light: 0xC1121F, dark: 0xFF6961)
+    static let live = Color(light: 0xFFC61A, dark: 0xFFC61A)
+    static let onInk = Color(light: 0xFFFFFF, dark: 0x111111)
 
     nonisolated static func uiColor(light: UInt32, dark: UInt32) -> UIColor {
         UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
     }
 
-    /// Serif navigation titles and paper-coloured bars.
+    /// Condensed bold navigation titles, like the numbers on a plate.
     static func applyAppearance() {
-        let inkColor = uiColor(light: 0x1F1D1A, dark: 0xEEE9DE)
-        func serif(_ style: UIFont.TextStyle) -> UIFont {
-            let base = UIFont.preferredFont(forTextStyle: style)
-            guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
-            return UIFont(descriptor: descriptor, size: base.pointSize)
+        let inkColor = uiColor(light: 0x111111, dark: 0xF5F5F5)
+        func display(_ style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
+            let size = UIFont.preferredFont(forTextStyle: style).pointSize
+            return .systemFont(ofSize: size, weight: weight, width: .condensed)
         }
         let scrolled = UINavigationBarAppearance()
         scrolled.configureWithDefaultBackground()
-        scrolled.largeTitleTextAttributes = [.font: serif(.largeTitle), .foregroundColor: inkColor]
-        scrolled.titleTextAttributes = [.font: serif(.headline), .foregroundColor: inkColor]
+        scrolled.largeTitleTextAttributes = [.font: display(.largeTitle, weight: .heavy), .foregroundColor: inkColor]
+        scrolled.titleTextAttributes = [.font: display(.headline, weight: .bold), .foregroundColor: inkColor]
         let edge = UINavigationBarAppearance()
         edge.configureWithTransparentBackground()
         edge.largeTitleTextAttributes = scrolled.largeTitleTextAttributes
@@ -53,56 +58,63 @@ extension UIColor {
 }
 
 extension Font {
-    static func serif(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
-        .system(style, design: .serif, weight: weight)
+    /// Condensed heavy face for headings and numbers.
+    static func display(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
+        .system(style, weight: weight).width(.condensed)
     }
 }
 
 extension View {
-    /// Paper background for lists and scroll views.
+    /// Floor-grey background for lists and scroll views.
     func paper() -> some View {
         scrollContentBackground(.hidden)
             .background(Ink.paper.ignoresSafeArea())
     }
 
-    /// A row on a notebook page: card background, hairline separator in rule colour.
+    /// A list row on a white card.
     func pageRow() -> some View {
         listRowBackground(Ink.card)
             .listRowSeparatorTint(Ink.rule)
     }
 }
 
-/// Primary action: ink-filled button.
+/// Primary action. Yellow is reserved for starting a workout; other primary actions are black.
 struct InkButtonStyle: ButtonStyle {
+    var live = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
+            .font(.display(.title3))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .foregroundStyle(Ink.onInk)
-            .background(Ink.ink.opacity(configuration.isPressed ? 0.8 : 1), in: RoundedRectangle(cornerRadius: 12))
+            .padding(.vertical, 15)
+            .foregroundStyle(live ? Color.black : Ink.onInk)
+            .background(live ? Ink.live : Ink.ink, in: RoundedRectangle(cornerRadius: 8))
+            .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 
-/// Section header written like a notebook heading.
 struct PageHeader: View {
     let title: String
     var body: some View {
         Text(title)
-            .font(.serif(.subheadline))
-            .italic()
-            .foregroundStyle(Ink.muted)
+            .font(.display(.title3))
+            .foregroundStyle(Ink.ink)
             .textCase(nil)
     }
 }
 
-/// Small red tick used for completed sets.
+/// Checkbox of a set: an empty box, or a filled green one.
 struct Tick: View {
     let done: Bool
     var body: some View {
-        Image(systemName: done ? "checkmark" : "circle")
-            .font(done ? .body.weight(.semibold) : .footnote)
-            .foregroundStyle(done ? Ink.red : Ink.rule)
-            .frame(width: 28, height: 28)
+        RoundedRectangle(cornerRadius: 7)
+            .fill(done ? Ink.done : Ink.field)
+            .overlay {
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.heavy))
+                    .foregroundStyle(done ? Ink.card : Ink.muted.opacity(0.45))
+            }
+            .frame(width: 40, height: 36)
+            .contentShape(Rectangle())
     }
 }

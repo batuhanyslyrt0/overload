@@ -6,6 +6,7 @@ struct ProgramListView: View {
     @Query(sort: \Program.createdAt) private var programs: [Program]
     @State private var newName = ""
     @State private var askName = false
+    @State private var showCoach = false
     @State private var path: [Program] = []
 
     var body: some View {
@@ -21,8 +22,8 @@ struct ProgramListView: View {
                 ForEach(programs) { program in
                     NavigationLink(value: program) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(program.name).font(.serif(.headline)).foregroundStyle(Ink.ink)
-                            Text(program.orderedDays.map(\.name).joined(separator: " · "))
+                            Text(program.name).font(.display(.headline)).foregroundStyle(Ink.ink)
+                            Text(program.orderedDays.map(\.name).joined(separator: ", "))
                                 .font(.footnote).foregroundStyle(Ink.muted)
                         }
                     }
@@ -34,14 +35,19 @@ struct ProgramListView: View {
                 }
 
                 Section {
+                    if CoachFeature.isAvailable {
+                        Button("ChatGPT ile hazırla") { showCoach = true }
+                            .foregroundStyle(Ink.action).pageRow()
+                    }
                     NavigationLink("Hazır şablondan oluştur") { TemplatePicker() }
                         .foregroundStyle(Ink.ink).pageRow()
                     Button("Boş program oluştur") { newName = ""; askName = true }
-                        .foregroundStyle(Ink.red).pageRow()
+                        .foregroundStyle(Ink.action).pageRow()
                 }
             }
             .paper()
             .navigationTitle("Programlar")
+            .sheet(isPresented: $showCoach) { CoachView() }
             .navigationDestination(for: Program.self) { ProgramDetailView(program: $0) }
             .alert("Program adı", isPresented: $askName) {
                 TextField("Ör. Haftalık plan", text: $newName)
@@ -69,7 +75,7 @@ struct ProgramListView: View {
                 ForEach(ProgramTemplates.all) { template in
                     Section {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(template.name).font(.serif(.title3)).foregroundStyle(Ink.ink)
+                            Text(template.name).font(.display(.title3)).foregroundStyle(Ink.ink)
                             Text(template.summary).font(.subheadline).foregroundStyle(Ink.muted)
                             ForEach(template.days, id: \.name) { day in
                                 Text("\(day.name): " + day.items.compactMap { ExerciseCatalog.entry($0.exercise)?.name }.joined(separator: ", "))
@@ -82,7 +88,7 @@ struct ProgramListView: View {
                             ProgramTemplates.create(template, in: context)
                             dismiss()
                         }
-                        .foregroundStyle(Ink.red)
+                        .foregroundStyle(Ink.action)
                         .pageRow()
                     }
                 }
@@ -111,7 +117,7 @@ struct ProgramDetailView: View {
         List {
             Section {
                 TextField("Program adı", text: $program.name)
-                    .font(.serif(.title3))
+                    .font(.display(.title3))
                     .pageRow()
             }
             ForEach(program.orderedDays) { day in
@@ -140,10 +146,10 @@ struct ProgramDetailView: View {
                         for (index, item) in items.enumerated() { item.order = index }
                     }
                     Button("Hareket ekle", systemImage: "plus") { pickerDay = day }
-                        .font(.subheadline).foregroundStyle(Ink.red).pageRow()
+                        .font(.subheadline).foregroundStyle(Ink.action).pageRow()
                 } header: {
                     HStack {
-                        Text(day.name).font(.serif(.headline)).foregroundStyle(Ink.ink).textCase(nil)
+                        Text(day.name).font(.display(.headline)).foregroundStyle(Ink.ink).textCase(nil)
                         Spacer()
                         Menu {
                             Button("Yeniden adlandır", systemImage: "pencil") { dayName = day.name; renaming = day }
@@ -161,7 +167,7 @@ struct ProgramDetailView: View {
                     day.program = program
                     try? context.save()
                 }
-                .foregroundStyle(Ink.red).pageRow()
+                .foregroundStyle(Ink.action).pageRow()
             }
         }
         .paper()

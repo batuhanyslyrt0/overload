@@ -9,9 +9,10 @@ enum WorkoutFactory {
             .max { ($0.workout?.startedAt ?? .distantPast) < ($1.workout?.startedAt ?? .distantPast) }
     }
 
-    static func start(day: ProgramDay?, in context: ModelContext) -> Workout {
+    /// Opens a workout without starting the clock; `begin` does that.
+    static func prepare(day: ProgramDay?, in context: ModelContext) -> Workout {
         let title = day.map { day in
-            if let program = day.program?.name, program != day.name { return "\(program) · \(day.name)" }
+            if let program = day.program?.name, program != day.name { return "\(day.name), \(program)" }
             return day.name
         } ?? "Serbest antrenman"
         let workout = Workout(title: title, day: day)
@@ -23,6 +24,13 @@ enum WorkoutFactory {
         }
         try? context.save()
         return workout
+    }
+
+    static func begin(_ workout: Workout, in context: ModelContext) {
+        guard !workout.begun else { return }
+        workout.begun = true
+        workout.startedAt = .now
+        try? context.save()
     }
 
     /// Adds an exercise; sets are prefilled from the last time it was done.
@@ -48,13 +56,40 @@ enum WorkoutFactory {
         log.entry = entry
     }
 
+    /// Removes a set; an exercise without sets left leaves the workout too.
+    static func remove(_ log: SetLog, from entry: WorkoutEntry, in context: ModelContext) {
+        entry.sets.removeAll { $0 === log }
+        context.delete(log)
+        if entry.sets.isEmpty {
+            remove(entry, in: context)
+        } else {
+            for (index, rest) in entry.orderedSets.enumerated() { rest.order = index }
+            try? context.save()
+        }
+    }
+
+    static func remove(_ entry: WorkoutEntry, in context: ModelContext) {
+        entry.workout?.entries.removeAll { $0 === entry }
+        context.delete(entry)
+        try? context.save()
+    }
+
+    static func move(_ entry: WorkoutEntry, by offset: Int, in context: ModelContext) {
+        guard var list = entry.workout?.orderedEntries, let index = list.firstIndex(where: { $0 === entry }),
+              list.indices.contains(index + offset) else { return }
+        list.swapAt(index, index + offset)
+        for (order, item) in list.enumerated() { item.order = order }
+        try? context.save()
+    }
+
     /// Unticked sets are dropped; exercises with no ticked sets are removed.
-    static func finish(_ workout: Workout, in context: ModelContext) {
+    static func finish(_ workout: Workout, at end: Date = .now, in context: ModelContext) {
         for entry in workout.entries {
             for log in entry.sets where !log.done { context.delete(log) }
             if !entry.sets.contains(where: \.done) { context.delete(entry) }
         }
-        workout.finishedAt = .now
+        workout.begun = true
+        workout.finishedAt = max(end, workout.startedAt)
         try? context.save()
     }
 

@@ -117,8 +117,11 @@ final class PlannedExercise {
 @Model
 final class Workout {
     var title: String
+    /// When "Başlat" was tapped. Until then it is the time the workout was opened.
     var startedAt: Date
     var finishedAt: Date?
+    /// False while exercises are being picked, before "Başlat". Older records were all started.
+    var begun: Bool = true
     var day: ProgramDay?
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutEntry.workout)
@@ -127,12 +130,14 @@ final class Workout {
     init(title: String, day: ProgramDay? = nil) {
         self.title = title
         self.startedAt = .now
+        self.begun = false
         self.day = day
     }
 
     var orderedEntries: [WorkoutEntry] { entries.sorted { $0.order < $1.order } }
     var doneSets: [SetLog] { entries.flatMap(\.sets).filter(\.done) }
     var volume: Double { doneSets.reduce(0) { $0 + $1.weight * Double($1.reps) } }
+    var lastSetAt: Date? { doneSets.compactMap(\.doneAt).max() }
     var duration: TimeInterval { (finishedAt ?? .now).timeIntervalSince(startedAt) }
 }
 
@@ -232,6 +237,12 @@ nonisolated enum Format {
         let minutes = Int(seconds / 60)
         if minutes < 60 { return "\(minutes) dk" }
         return "\(minutes / 60) sa \(minutes % 60) dk"
+    }
+
+    static func clock(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds))
+        let (hours, minutes, rest) = (total / 3600, total / 60 % 60, total % 60)
+        return hours > 0 ? String(format: "%d:%02d:%02d", hours, minutes, rest) : String(format: "%d:%02d", minutes, rest)
     }
 
     static func parseNumber(_ text: String) -> Double? {

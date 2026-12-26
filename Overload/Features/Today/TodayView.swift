@@ -9,86 +9,39 @@ struct TodayView: View {
 
     @State private var activeWorkout: Workout?
     @State private var showSettings = false
+    @State private var showCoach = false
 
-    private var running: Workout? { workouts.first { $0.finishedAt == nil } }
+    private var open: Workout? { workouts.first { $0.finishedAt == nil } }
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
-                        .font(.serif(.title2))
-                        .foregroundStyle(Ink.ink)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 0, trailing: 4))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    WeekPlates(workouts: workouts)
+                    startArea
+                    WeekOverview(workouts: workouts, weights: weights)
+                    if open == nil, !programs.isEmpty { dayList }
+                    if CoachFeature.isAvailable { coachRow }
                 }
-
-                if let running {
-                    Section {
-                        Button {
-                            activeWorkout = running
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Antrenman sürüyor").font(.headline).foregroundStyle(Ink.ink)
-                                    Text(running.title).font(.subheadline).foregroundStyle(Ink.muted)
-                                }
-                                Spacer()
-                                Text("Devam et").foregroundStyle(Ink.red)
-                            }
-                        }
-                        .pageRow()
-                    }
-                }
-
-                WeekSection(workouts: workouts, weights: weights)
-
-                Section {
-                    if programs.isEmpty {
-                        NavigationLink {
-                            ProgramListView.TemplatePicker()
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Önce bir program oluştur").foregroundStyle(Ink.ink)
-                                Text("Hazır şablonla başlayabilir ya da kendin yazabilirsin.")
-                                    .font(.footnote).foregroundStyle(Ink.muted)
-                            }
-                        }
-                        .pageRow()
-                    }
-                    ForEach(programs) { program in
-                        ForEach(program.orderedDays) { day in
-                            Button {
-                                start(day)
-                            } label: {
-                                DayRow(day: day, isNext: WorkoutFactory.nextDay(in: program) === day)
-                            }
-                            .disabled(running != nil)
-                            .pageRow()
-                        }
-                    }
-                    Button("Serbest antrenman başlat") { start(nil) }
-                        .disabled(running != nil)
-                        .foregroundStyle(running == nil ? Ink.red : Ink.muted)
-                        .pageRow()
-                } header: {
-                    PageHeader(title: "Antrenmana başla")
-                } footer: {
-                    if running != nil {
-                        Text("Yeni antrenman için önce süren antrenmanı bitir.").foregroundStyle(Ink.muted)
-                    }
-                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
             }
-            .paper()
-            .navigationTitle("Overload")
+            .background(Ink.paper.ignoresSafeArea())
+            .navigationTitle(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Ayarlar", systemImage: "gearshape") { showSettings = true }
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showCoach) { CoachView() }
             #if DEBUG
-            .onAppear { if Demo.screen == "workout", activeWorkout == nil { activeWorkout = running } }
+            .onAppear {
+                if Demo.screen == "workout", activeWorkout == nil { activeWorkout = open }
+                if Demo.screen == "prepare", activeWorkout == nil { openWorkout(nil) }
+                if Demo.screen == "coach" || Demo.screen == "signin" { showCoach = true }
+                if Demo.screen == "settings" { showSettings = true }
+            }
             #endif
             .fullScreenCover(item: $activeWorkout) { workout in
                 WorkoutView(workout: workout)
@@ -96,8 +49,89 @@ struct TodayView: View {
         }
     }
 
-    private func start(_ day: ProgramDay?) {
-        activeWorkout = WorkoutFactory.start(day: day, in: context)
+    /// One big button for what comes next: the open workout, the next program day,
+    /// or a free workout for people who train without a program.
+    @ViewBuilder private var startArea: some View {
+        if let open {
+            Button { activeWorkout = open } label: {
+                VStack(spacing: 2) {
+                    if open.begun {
+                        TimelineView(.periodic(from: open.startedAt, by: 1)) { timeline in
+                            Text(Format.clock(timeline.date.timeIntervalSince(open.startedAt)))
+                                .font(.display(.largeTitle, weight: .heavy)).monospacedDigit()
+                        }
+                        Text("Antrenmana dön")
+                    } else {
+                        Text("Hazırladığın antrenmana dön")
+                        Text("Süre henüz başlamadı").font(.subheadline)
+                    }
+                }
+            }
+            .buttonStyle(InkButtonStyle(live: true))
+        } else {
+            VStack(spacing: 10) {
+                if let next = suggestedDay {
+                    Button { openWorkout(next) } label: { Text("\(next.name) antrenmanını aç") }
+                        .buttonStyle(InkButtonStyle(live: true))
+                    Button("Serbest antrenman") { openWorkout(nil) }
+                        .font(.display(.headline))
+                        .foregroundStyle(Ink.action)
+                        .padding(.vertical, 8)
+                } else {
+                    Button("Serbest antrenman aç") { openWorkout(nil) }
+                        .buttonStyle(InkButtonStyle(live: true))
+                }
+            }
+        }
+    }
+
+    private var dayList: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            ForEach(programs) { program in
+                VStack(alignment: .leading, spacing: 8) {
+                    PageHeader(title: program.name)
+                    VStack(spacing: 0) {
+                        ForEach(program.orderedDays) { day in
+                            Button { openWorkout(day) } label: {
+                                DayRow(day: day, isNext: program.days.count > 1 && WorkoutFactory.nextDay(in: program) === day)
+                            }
+                            .buttonStyle(.plain)
+                            if day !== program.orderedDays.last { Divider().overlay(Ink.rule).padding(.leading, 14) }
+                        }
+                    }
+                    .background(Ink.card, in: RoundedRectangle(cornerRadius: 8))
+                }
+            }
+        }
+    }
+
+    private var coachRow: some View {
+        Button { showCoach = true } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("ChatGPT ile program hazırla").font(.display(.headline)).foregroundStyle(Ink.action)
+                    Text("Ne istediğini yaz, birlikte düzenleyin.").font(.subheadline).foregroundStyle(Ink.muted)
+                }
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The next program day, unless the last workout was a free one.
+    private var suggestedDay: ProgramDay? {
+        let last = workouts.first { $0.finishedAt != nil }
+        if let last {
+            guard let program = last.day?.program else { return nil }
+            return WorkoutFactory.nextDay(in: program)
+        }
+        return programs.first.flatMap(WorkoutFactory.nextDay)
+    }
+
+    private func openWorkout(_ day: ProgramDay?) {
+        guard open == nil else { return }
+        activeWorkout = WorkoutFactory.prepare(day: day, in: context)
     }
 }
 
@@ -108,84 +142,113 @@ private struct DayRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(day.name).font(.serif(.headline)).foregroundStyle(Ink.ink)
-                Text(day.orderedItems.compactMap { $0.exercise?.name }.joined(separator: ", "))
+                Text(day.name).font(.display(.headline)).foregroundStyle(Ink.ink)
+                Text(day.items.isEmpty ? "Hareket eklenmemiş" : day.orderedItems.compactMap { $0.exercise?.name }.joined(separator: ", "))
                     .font(.footnote)
                     .foregroundStyle(Ink.muted)
                     .lineLimit(2)
-                if let program = day.program, program.days.count > 1 {
-                    Text(program.name).font(.caption).foregroundStyle(Ink.muted)
-                }
             }
             Spacer()
             if isNext {
                 Text("Sıradaki")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(Ink.red)
+                    .font(.display(.footnote))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(Ink.live, in: RoundedRectangle(cornerRadius: 4))
             }
-            Image(systemName: "play.fill").font(.caption).foregroundStyle(Ink.red)
         }
-        .padding(.vertical, 2)
+        .padding(14)
+        .contentShape(Rectangle())
     }
 }
 
-private struct WeekSection: View {
+private struct WeekPlates: View {
+    let workouts: [Workout]
+
+    var body: some View {
+        let calendar = Calendar.turkish
+        let volumes = volumes(in: calendar.dateInterval(of: .weekOfYear, for: .now)!, calendar: calendar)
+        VStack(alignment: .leading, spacing: 12) {
+            WeekBar(volumes: volumes, todayIndex: index(of: .now, calendar: calendar))
+            if volumes.allSatisfy({ $0 == nil }) {
+                Text("Bu hafta bar boş. Antrenman yaptığın her gün bir plaka takılır.")
+                    .font(.subheadline).foregroundStyle(Ink.muted)
+            }
+        }
+    }
+
+    private func index(of date: Date, calendar: Calendar) -> Int {
+        (calendar.component(.weekday, from: date) + 5) % 7
+    }
+
+    private func volumes(in week: DateInterval, calendar: Calendar) -> [Double?] {
+        var result = [Double?](repeating: nil, count: 7)
+        for workout in workouts where workout.finishedAt != nil && week.contains(workout.startedAt) {
+            let day = index(of: workout.startedAt, calendar: calendar)
+            result[day] = (result[day] ?? 0) + workout.volume
+        }
+        return result
+    }
+}
+
+private struct WeekOverview: View {
     let workouts: [Workout]
     let weights: [BodyWeight]
 
     var body: some View {
         let calendar = Calendar.turkish
         let week = calendar.dateInterval(of: .weekOfYear, for: .now)!
-        let lastWeek = DateInterval(start: calendar.date(byAdding: .day, value: -7, to: week.start)!, duration: week.duration)
+        let previousStart = calendar.date(byAdding: .day, value: -7, to: week.start)!
         let summary = WeekSummary.make(for: week, workouts: workouts)
-        let previous = WeekSummary.make(for: lastWeek, workouts: workouts)
-        let weekWeights = weights.filter { week.contains($0.date) }
+        let previous = WeekSummary.make(for: DateInterval(start: previousStart, end: week.start.addingTimeInterval(-1)), workouts: workouts)
 
-        Section {
-            HStack(spacing: 0) {
-                Stat(value: "\(summary.workouts)", label: "antrenman", previous: previous.workouts > 0 ? "geçen hafta \(previous.workouts)" : nil)
-                Divider().overlay(Ink.rule)
-                Stat(value: "\(summary.sets)", label: "set", previous: previous.sets > 0 ? "geçen hafta \(previous.sets)" : nil)
-                Divider().overlay(Ink.rule)
-                Stat(value: Format.volume(summary.volume), label: "toplam yük", previous: previous.volume > 0 ? "geçen hafta \(Format.volume(previous.volume))" : nil)
-            }
-            .pageRow()
-
-            ForEach(summary.records, id: \.name) { record in
-                Label {
-                    Text("\(record.name): yeni rekor, tahmini 1RM \(Format.kg(record.oneRepMax)) kg")
-                        .font(.subheadline).foregroundStyle(Ink.ink)
-                } icon: {
-                    Image(systemName: "arrow.up.right").foregroundStyle(Ink.red)
+        VStack(alignment: .leading, spacing: 16) {
+            if summary.workouts > 0 {
+                HStack(alignment: .top, spacing: 0) {
+                    Stat(value: "\(summary.workouts)", label: "antrenman", previous: "\(previous.workouts)", compare: previous.workouts > 0)
+                    Stat(value: "\(summary.sets)", label: "set", previous: "\(previous.sets)", compare: previous.workouts > 0)
+                    Stat(value: Format.volume(summary.volume), label: "kaldırdın", previous: Format.volume(previous.volume), compare: previous.workouts > 0)
                 }
-                .pageRow()
             }
-
-            if let newest = weekWeights.first, let oldest = weekWeights.last, weekWeights.count > 1 {
-                let change = newest.kg - oldest.kg
-                Text("Kilo bu hafta \(change >= 0 ? "+" : "")\(Format.kg(change)) kg (\(Format.kg(newest.kg)) kg)")
-                    .font(.subheadline).foregroundStyle(Ink.ink)
-                    .pageRow()
+            ForEach(summary.records.prefix(3), id: \.name) { record in
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Yeni rekor").font(.display(.subheadline)).foregroundStyle(Ink.done)
+                    Text(record.name).font(.subheadline).foregroundStyle(Ink.ink)
+                    Spacer()
+                    Text("1RM \(Format.kg(record.oneRepMax)) kg").font(.display(.subheadline)).foregroundStyle(Ink.ink)
+                }
             }
-        } header: {
-            PageHeader(title: "Bu hafta")
+            if summary.records.count > 3 {
+                Text("Bu hafta \(summary.records.count - 3) harekette daha rekor kırdın.")
+                    .font(.subheadline).foregroundStyle(Ink.muted)
+            }
+            if let change = weightChange(in: week) {
+                Text("Kilon bu hafta \(change.delta >= 0 ? "+" : "")\(Format.kg(change.delta)) kg, şimdi \(Format.kg(change.now)) kg.")
+                    .font(.subheadline).foregroundStyle(Ink.muted)
+            }
         }
+    }
+
+    private func weightChange(in week: DateInterval) -> (delta: Double, now: Double)? {
+        let inWeek = weights.filter { week.contains($0.date) }
+        guard inWeek.count > 1, let newest = inWeek.first, let oldest = inWeek.last else { return nil }
+        return (newest.kg - oldest.kg, newest.kg)
     }
 }
 
 private struct Stat: View {
     let value: String
     let label: String
-    let previous: String?
+    let previous: String
+    let compare: Bool
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(value).font(.serif(.title2)).foregroundStyle(Ink.ink)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(value).font(.display(.title, weight: .heavy)).foregroundStyle(Ink.ink)
                 .minimumScaleFactor(0.7).lineLimit(1)
-            Text(label).font(.caption).foregroundStyle(Ink.muted)
-            Text(previous ?? " ").font(.caption2).foregroundStyle(Ink.muted)
+            Text(label).font(.subheadline).foregroundStyle(Ink.ink)
+            if compare { Text("geçen hafta \(previous)").font(.caption).foregroundStyle(Ink.muted) }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

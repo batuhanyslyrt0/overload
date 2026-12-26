@@ -1,10 +1,11 @@
 # Overload
 
-Free iPhone workout log (Turkish UI). SwiftUI + SwiftData, iOS 18+, Swift 6. No account, no network, no iCloud: all data stays on the phone.
+Free iPhone workout log (Turkish UI). SwiftUI + SwiftData, iOS 18+, Swift 6. No iCloud; workout data stays on the phone. The optional ChatGPT chat (debug builds for now, see `Docs/ChatGPT.md`) is the only thing that uses the network.
 
 ## Features
 
 - Programs made of days and planned exercises (sets × rep range), with two starter templates (full body, push/pull/legs).
+- A workout is first prepared (pick exercises), and the clock starts with "Antrenmanı başlat" or the first ticked set. Start and end can be corrected later; a forgotten workout can end at its last set.
 - Workout logging: sets prefilled from the last session, ticks, rest timer, "last time" line.
 - History by month, per-exercise progress chart (estimated 1RM, Epley).
 - Exercise library: 66 built-in exercises (free weights, machines, cables) with a two-frame animation, how-to and caution text; custom exercises.
@@ -12,7 +13,8 @@ Free iPhone workout log (Turkish UI). SwiftUI + SwiftData, iOS 18+, Swift 6. No 
 - Favorites: star exercises; the picker opens on favorites, shows each drawing and adds several at once. Template and custom exercises become favorites.
 - Body weight: Xiaomi Mi Smart Scale 2 / Mi Body Composition Scale 2 read passively over Bluetooth (advertisement service data 0x181D / 0x181B, no connection), manual entry, import from and optional write to Apple Health.
 - Weekly summary on the Today tab: workouts, sets, volume, new records, weight change.
-- Theme "Defter": cream paper, ink, red ticks; dim notebook in dark mode.
+- Plate guide for bar exercises: which plates go on each side of a 20 kg bar.
+- Look: chalk-grey floor, condensed heavy type, competition plate colours with one job each (yellow start/live, blue tappable, green done, red delete). The week is drawn as a barbell; each training day adds a plate.
 
 ## Exercise drawings
 

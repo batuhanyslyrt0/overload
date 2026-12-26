@@ -6,7 +6,11 @@ struct SettingsView: View {
     @AppStorage("heightCm") private var heightCm = 0.0
     @AppStorage("scaleEnabled") private var scaleEnabled = true
     @AppStorage("writeToHealth") private var writeToHealth = false
+    @AppStorage("coachShareHistory") private var shareHistory = false
+    @AppStorage("coachModel") private var model = ""
+    @Environment(CoachSession.self) private var coach
     @State private var heightText = ""
+    @State private var signOutNote: String?
 
     var body: some View {
         NavigationStack {
@@ -48,8 +52,36 @@ struct SettingsView: View {
                         .foregroundStyle(Ink.muted)
                 }
 
+                if CoachFeature.isAvailable, coach.account.isSignedIn || signOutNote != nil {
+                    Section {
+                        if coach.account.isSignedIn {
+                            LabeledContent("Hesap", value: coach.account.email ?? "Bağlı").pageRow()
+                            if coach.models.count > 1 {
+                                Picker("Model", selection: $model) {
+                                    Text("Otomatik").tag("")
+                                    ForEach(coach.models) { Text($0.name).tag($0.slug) }
+                                }
+                                .pageRow()
+                            }
+                            Toggle("Antrenman ağırlıklarımı gönder", isOn: $shareHistory).pageRow()
+                            Link("Kullanımı yönet", destination: CoachView.usageURL).pageRow()
+                            Button("Çıkış yap", role: .destructive) {
+                                Task {
+                                    let confirmed = await coach.signOut()
+                                    signOutNote = confirmed ? "Çıkış yapıldı."
+                                        : "Bu telefonda çıkış yapıldı ama OpenAI'a ulaşılamadı. Bağlantıyı ChatGPT ayarlarından da kaldırabilirsin."
+                                }
+                            }
+                            .pageRow()
+                        }
+                        if let signOutNote { Text(signOutNote).font(.footnote).foregroundStyle(Ink.muted).pageRow() }
+                    } header: { PageHeader(title: "ChatGPT") }
+                }
+
                 Section {
-                    Text("Tüm kayıtlar yalnızca bu telefonda tutulur. Overload hesap istemez, internete veri göndermez ve reklam içermez.")
+                    Text(CoachFeature.isAvailable
+                         ? "Kayıtların bu telefonda tutulur. Overload hesap istemez ve reklam içermez. ChatGPT'yi bağlarsan yalnızca mesajların, hareket listen ve izin verirsen antrenman ağırlıkların OpenAI'a gönderilir."
+                         : "Tüm kayıtlar yalnızca bu telefonda tutulur. Overload hesap istemez, internete veri göndermez ve reklam içermez.")
                         .font(.subheadline).foregroundStyle(Ink.ink).pageRow()
                 } header: { PageHeader(title: "Gizlilik") }
 

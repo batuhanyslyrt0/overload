@@ -73,11 +73,11 @@ struct ExerciseList<Row: View>: View {
             if scope == .favorites && query.isEmpty && favoriteCount == 0 {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Henüz favorin yok").font(.serif(.headline)).foregroundStyle(Ink.ink)
+                        Text("Henüz favorin yok").font(.display(.headline)).foregroundStyle(Ink.ink)
                         Text("Tüm hareketler listesinde yapacağın hareketlerin yanındaki yıldıza dokun. Program kurarken önce bunlar çıkar.")
                             .font(.subheadline).foregroundStyle(Ink.muted)
                         Button("Tüm hareketleri göster") { scope = .all }
-                            .foregroundStyle(Ink.red)
+                            .foregroundStyle(Ink.action)
                             .padding(.top, 4)
                     }
                     .padding(.vertical, 6)
@@ -134,7 +134,7 @@ struct FavoriteButton: View {
             try? exercise.modelContext?.save()
         } label: {
             Image(systemName: exercise.isFavorite ? "star.fill" : "star")
-                .foregroundStyle(exercise.isFavorite ? Ink.red : Ink.muted)
+                .foregroundStyle(exercise.isFavorite ? Ink.live : Ink.muted)
                 .frame(width: 36, height: 36)
                 .contentShape(Rectangle())
         }
@@ -160,8 +160,8 @@ struct ExerciseThumb: View {
         }
         .foregroundStyle(Ink.ink)
         .frame(width: size, height: size)
-        .background(Ink.paper)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(Ink.field)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 }
 
@@ -242,7 +242,7 @@ struct ExerciseDetailView: View {
                     Label {
                         Text(exercise.caution).foregroundStyle(Ink.ink)
                     } icon: {
-                        Image(systemName: "exclamationmark.circle").foregroundStyle(Ink.red)
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Ink.live)
                     }
                     .pageRow()
                 } header: { PageHeader(title: "Dikkat") }
@@ -308,10 +308,10 @@ struct ProgressChart: View {
             ForEach(entries) { entry in
                 if let date = entry.workout?.startedAt {
                     LineMark(x: .value("Tarih", date), y: .value("1RM", entry.bestOneRepMax))
-                        .foregroundStyle(Ink.red)
+                        .foregroundStyle(Ink.action)
                         .interpolationMethod(.monotone)
                     PointMark(x: .value("Tarih", date), y: .value("1RM", entry.bestOneRepMax))
-                        .foregroundStyle(Ink.red)
+                        .foregroundStyle(Ink.action)
                         .symbolSize(24)
                 }
             }
@@ -351,7 +351,7 @@ struct ExercisePicker: View {
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Ink.onInk)
                                 .frame(width: 26, height: 26)
-                                .background(Ink.red, in: Circle())
+                                .background(Ink.action, in: Circle())
                         } else {
                             Circle().stroke(Ink.rule, lineWidth: 1.5).frame(width: 26, height: 26)
                         }
