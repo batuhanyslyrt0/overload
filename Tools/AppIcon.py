@@ -42,6 +42,7 @@ def plate(R,T,h,hub=.17,face=True):
     return lathe(rnd(p,.045*R),mat(h,.42,0,.25))
 def light(loc,sz,p,target=(0,0,0)):
     d=bpy.data.lights.new('l','AREA'); d.size=sz; d.energy=p; o=bpy.data.objects.new('l',d); bpy.context.collection.objects.link(o)
+    o.visible_glossy=False  # no softbox reflections on the plates
     o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
 def cam(loc,target,scale):
     d=bpy.data.cameras.new('c'); d.type='ORTHO'; d.ortho_scale=scale; o=bpy.data.objects.new('c',d); bpy.context.collection.objects.link(o)
