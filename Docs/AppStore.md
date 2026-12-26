@@ -15,7 +15,7 @@ App Store Connect'te uygulamayı oluştururken bu alanları kopyala-yapıştır 
 | Ülkeler | 174 ülke, Çin anakarası hariç (orada güvenlik değerlendirmesi ve yapay zekâ beyanı isteniyor) |
 | İçerik hakları | Üçüncü taraf içerik var, haklar mevcut (Everkinetic çizimleri, CC BY-SA 4.0) |
 | Tıbbi cihaz | Hayır (App Compliance) |
-| App Store Connect | Apple ID 6838478921; 1.0 (1) 24 Kasım 2026'da incelemeye gönderildi |
+| App Store Connect | Apple ID 6838478921; 1.0 (1) 24 Kasım 2026'da yayınlandı |
 | Yaş sınırı | 9+ (her soru "Hayır / Yok", yalnızca "Health or Wellness Topics" Evet) |
 | Telif | © 2026 Batuhan Yeşilyurt |
 | Gizlilik politikası URL'si | `https://batuhanyslyrt0.github.io/overload-privacy/` |
@@ -52,7 +52,7 @@ App Store Connect'te uygulamayı oluştururken bu alanları kopyala-yapıştır 
 > Her hareket için tahmini 1RM grafiği ve en ağır setin. Haftalık özette antrenman, set ve toplam yük, geçen haftayla karşılaştırma ve yeni rekorların görünür.
 >
 > TARTI VE VÜCUT AĞIRLIĞI
-> Xiaomi Mi Smart Scale 2 kullanıyorsan tartıya çıkman yeterli: Overload ölçümü Bluetooth üzerinden okur ve kaydeder. Kiloyu elle de girebilir, Apple Sağlık'tan alabilir ya da Sağlık'a yazabilirsin.
+> Xiaomi Mi Smart Scale 2 kullanıyorsan tartıya çıkman yeterli: Overload ölçümü Bluetooth üzerinden okur ve kaydeder. Bunun için Vücut ekranı açık olmalı. Kiloyu elle de girebilir, Apple Sağlık'tan alabilir ya da Sağlık'a yazabilirsin.
 >
 > GİZLİLİK
 > Reklam yok, takip yok, Overload hesabı yok. Kayıtların telefonunda tutulur. Yalnızca ChatGPT'yi bağlarsan mesajların, hareket listen ve izin verirsen antrenman ağırlıkların OpenAI'a gönderilir; vücut kilon ve fotoğrafların gönderilmez.

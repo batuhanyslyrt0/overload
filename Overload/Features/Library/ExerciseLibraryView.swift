@@ -202,15 +202,8 @@ struct ExerciseAnimation: View {
 
 struct ExerciseDetailView: View {
     @Bindable var exercise: Exercise
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @State private var confirmDelete = false
 
     var body: some View {
-        let history = exercise.entries
-            .filter { $0.workout?.finishedAt != nil && $0.sets.contains(where: \.done) }
-            .sorted { ($0.workout?.startedAt ?? .distantPast) < ($1.workout?.startedAt ?? .distantPast) }
-
         List {
             if let id = exercise.catalogID {
                 Section {
@@ -253,33 +246,10 @@ struct ExerciseDetailView: View {
                 LabeledContent("Ekipman", value: exercise.equipment).pageRow()
             }
 
-            if !history.isEmpty {
-                Section {
-                    ProgressChart(entries: history).pageRow()
-                    let best = history.max { $0.bestOneRepMax < $1.bestOneRepMax }
-                    if let best {
-                        LabeledContent("En iyi tahmini 1RM", value: "\(Format.kg(best.bestOneRepMax)) kg").pageRow()
-                    }
-                    LabeledContent("En ağır set", value: "\(Format.kg(history.map(\.topWeight).max() ?? 0)) kg").pageRow()
-                    ForEach(history.reversed().prefix(8)) { entry in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.workout?.startedAt.formatted(.dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "tr_TR"))) ?? "")
-                                .font(.caption).foregroundStyle(Ink.muted)
-                            Text(entry.orderedSets.filter(\.done).map { "\(Format.kg($0.weight))×\($0.reps)" }.joined(separator: "  "))
-                                .font(.subheadline.monospacedDigit()).foregroundStyle(Ink.ink)
-                        }
-                        .pageRow()
-                    }
-                } header: { PageHeader(title: "İlerleme") } footer: {
-                    Text("1RM: tek tekrarda kaldırabileceğin tahmini en yüksek kilo (Epley formülü).")
-                        .foregroundStyle(Ink.muted)
-                }
-            }
+            ExerciseHistorySection(exercise: exercise)
 
             if exercise.isCustom {
-                Section {
-                    Button("Hareketi sil", role: .destructive) { confirmDelete = true }.pageRow()
-                }
+                Section { DeleteExerciseButton(exercise: exercise).pageRow() }
             }
         }
         .paper()
@@ -288,14 +258,60 @@ struct ExerciseDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { FavoriteButton(exercise: exercise) }
         }
-        .confirmationDialog("Hareket silinsin mi?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Sil", role: .destructive) {
-                context.delete(exercise)
-                try? context.save()
-                dismiss()
+    }
+}
+
+/// Its own view: `dismiss` changes during the push animation and would redraw the whole screen.
+private struct DeleteExerciseButton: View {
+    let exercise: Exercise
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmDelete = false
+
+    var body: some View {
+        Button("Hareketi sil", role: .destructive) { confirmDelete = true }
+            .confirmationDialog("Hareket silinsin mi?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Sil", role: .destructive) {
+                    context.delete(exercise)
+                    try? context.save()
+                    dismiss()
+                }
+            } message: {
+                Text("Programlardan çıkarılır. Geçmiş antrenmanlardaki setler kalır.")
             }
-        } message: {
-            Text("Programlardan çıkarılır. Geçmiş antrenmanlardaki setler kalır.")
+    }
+}
+
+/// Goes through every set of the exercise, so it is kept out of the screen's own body.
+private struct ExerciseHistorySection: View {
+    let exercise: Exercise
+
+    var body: some View {
+        let history = exercise.entries
+            .filter { $0.workout?.finishedAt != nil && $0.sets.contains(where: \.done) }
+            .sorted { ($0.workout?.startedAt ?? .distantPast) < ($1.workout?.startedAt ?? .distantPast) }
+
+        if !history.isEmpty {
+            Section {
+                ProgressChart(entries: history).pageRow()
+                let best = history.max { $0.bestOneRepMax < $1.bestOneRepMax }
+                if let best {
+                    LabeledContent("En iyi tahmini 1RM", value: "\(Format.kg(best.bestOneRepMax)) kg").pageRow()
+                }
+                LabeledContent("En ağır set", value: "\(Format.kg(history.map(\.topWeight).max() ?? 0)) kg").pageRow()
+                ForEach(history.reversed().prefix(8)) { entry in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.workout?.startedAt.formatted(.dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "tr_TR"))) ?? "")
+                            .font(.caption).foregroundStyle(Ink.muted)
+                        Text(entry.orderedSets.filter(\.done).map { "\(Format.kg($0.weight))×\($0.reps)" }.joined(separator: "  "))
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(Ink.ink)
+                    }
+                    .pageRow()
+                }
+            } header: { PageHeader(title: "İlerleme") } footer: {
+                Text("1RM: tek tekrarda kaldırabileceğin tahmini en yüksek kilo (Epley formülü).")
+                    .foregroundStyle(Ink.muted)
+            }
         }
     }
 }
